@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 
 import { getAlerts } from "@/app/actions/getAlerts";
 import { GlobalAlerts } from "@/components/layout/GlobalAlerts";
+import { AlertChecker } from "@/components/alerts/AlertChecker";
 
 export default async function RootLayout({
   children,
@@ -35,6 +36,7 @@ export default async function RootLayout({
       >
         <Sidebar />
         <GlobalAlerts alerts={alerts} />
+        <AlertChecker />
 
         {/* Main Content Area */}
         <div className="flex min-h-screen w-full pl-0 md:pl-[80px]">

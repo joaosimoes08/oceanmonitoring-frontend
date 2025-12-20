@@ -41,7 +41,7 @@ export async function getAlerts() {
     try {
         const response = await fetch(`${BACKEND_URL}/alerts`, {
             headers: getHeaders(),
-            next: { revalidate: 60, tags: ['alerts'] },
+            cache: "no-store",
         });
 
         if (!response.ok) {
@@ -93,7 +93,7 @@ export async function upsertAlert(alert: Partial<Alert> & { message?: string, se
             throw new Error(`Backend API error: ${response.statusText} - ${errorText}`);
         }
 
-        revalidateTag('alerts');
+        revalidateTag('alerts', 'max');
         const data = await response.json();
 
         return { success: true, data };

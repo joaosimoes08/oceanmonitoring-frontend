@@ -96,7 +96,7 @@ export async function upsertAlertRule(rule: Omit<AlertRule, "id"> & { id?: strin
             severity: dto.severity as SeverityLevel,
         };
 
-        revalidateTag('alert-rules');
+        revalidateTag('alert-rules', 'max');
         return { success: true, data: savedRule };
     } catch (error) {
         console.error("Server Action upsertAlertRule error:", error);
@@ -116,7 +116,7 @@ export async function deleteAlertRule(id: string): Promise<{ success: boolean; e
             return { success: false, error: "Failed to delete alert rule" };
         }
 
-        revalidateTag('alert-rules');
+        revalidateTag('alert-rules', 'max');
         return { success: true };
     } catch (error) {
         console.error("Server Action deleteAlertRule error:", error);

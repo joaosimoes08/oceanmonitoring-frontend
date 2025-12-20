@@ -43,11 +43,13 @@ import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { logAction } from "@/app/actions/logAction";
 import { getAlerts, upsertAlert, Alert, AlertSeverity } from "@/app/actions/getAlerts";
+import { useRouter } from "next/navigation";
 
 export default function TriggeredAlertsTable() {
     const [alerts, setAlerts] = useState<Alert[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
+    const router = useRouter();
 
     const fetchAlertsData = async () => {
         const result = await getAlerts();
@@ -102,7 +104,8 @@ export default function TriggeredAlertsTable() {
                 source: "AlertsTable",
                 message: `Alert ${id} ignored by user.`
             });
-            fetchAlertsData(); // Re-fetch to ensure consistency
+            await fetchAlertsData(); // Re-fetch to ensure consistency
+            router.refresh(); // Update Server Components (GlobalAlerts)
         } else {
             setAlerts(originalAlerts); // Revert on failure
             toast.error("Failed to ignore alert.");
@@ -127,6 +130,13 @@ export default function TriggeredAlertsTable() {
             return (
                 <Badge variant="outline" className="bg-red-500/10 text-red-400 border-red-500/20 animate-pulse">
                     Active
+                </Badge>
+            );
+        }
+        if (status === "resolved") {
+            return (
+                <Badge variant="outline" className="bg-green-500/10 text-green-400 border-green-500/20">
+                    Resolved
                 </Badge>
             );
         }
