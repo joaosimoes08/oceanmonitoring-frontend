@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
     Table,
     TableBody,
@@ -41,6 +41,7 @@ import {
 import { AlertTriangle, AlertOctagon, Info, Edit, Plus, Save, Trash2, ChevronLeft, ChevronRight, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 import { logAction } from "@/app/actions/logAction";
+import { getAlertRules, upsertAlertRule, deleteAlertRule } from "@/app/actions/alertRulesActions";
 
 export type SeverityLevel = "info" | "warning" | "critical";
 
@@ -54,49 +55,26 @@ export interface AlertRule {
     severity: SeverityLevel;
 }
 
-const INITIAL_RULES: AlertRule[] = [
-    {
-        id: "1",
-        name: "Low Battery Warning",
-        target: "Battery Level",
-        thresholdValue: "20",
-        thresholdUnit: "%",
-        category: "Power",
-        severity: "warning"
-    },
-    {
-        id: "2",
-        name: "Critical Battery",
-        target: "Battery Level",
-        thresholdValue: "5",
-        thresholdUnit: "%",
-        category: "Power",
-        severity: "critical"
-    },
-    {
-        id: "3",
-        name: "High Wave Height",
-        target: "Wave Height",
-        thresholdValue: "4.5",
-        thresholdUnit: "m",
-        category: "Ocean Conditions",
-        severity: "warning"
-    },
-    {
-        id: "4",
-        name: "Connection Timeout",
-        target: "Heartbeat",
-        thresholdValue: "10",
-        thresholdUnit: "min",
-        category: "Connectivity",
-        severity: "critical"
-    }
-];
+
 
 export default function AlertsConfiguration() {
-    const [rules, setRules] = useState<AlertRule[]>(INITIAL_RULES);
+    const [rules, setRules] = useState<AlertRule[]>([]);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [editingRule, setEditingRule] = useState<AlertRule | null>(null);
+
+    const fetchRules = async () => {
+        const result = await getAlertRules();
+        if (result.success && result.data) {
+            setRules(result.data);
+        } else {
+            toast.error("Failed to load alert rules");
+        }
+    };
+
+    // Fetch rules on mount
+    useEffect(() => {
+        fetchRules();
+    }, []);
 
     // Pagination
     const [currentPage, setCurrentPage] = useState(1);
@@ -171,47 +149,49 @@ export default function AlertsConfiguration() {
         setIsDialogOpen(true);
     };
 
-    const handleSave = () => {
+    const handleSave = async () => {
         if (!formData.name || !formData.target || !formData.thresholdValue) {
             toast.error("Please fill in all required fields.");
             return;
         }
 
-        if (editingRule) {
-            // Edit Mode
-            setRules(prev => prev.map(r => r.id === editingRule.id ? { ...formData, id: r.id } : r));
-            toast.success("Rule updated successfully.");
+        const ruleToSave: Omit<AlertRule, "id"> & { id?: string } = {
+            ...formData,
+            id: editingRule ? editingRule.id : undefined
+        };
+
+        const result = await upsertAlertRule(ruleToSave);
+
+        if (result.success) {
+            await fetchRules(); // Refresh table from API
+            toast.success(editingRule ? "Rule updated successfully." : "New rule created successfully.");
+
             logAction({
                 type: "USER_ACTION",
                 source: "AlertsConfig",
-                message: `Rule ${formData.name} updated.`
+                message: `Rule ${formData.name} ${editingRule ? 'updated' : 'created'}.`
             });
+            setIsDialogOpen(false);
         } else {
-            // Create Mode
-            const newRule: AlertRule = {
-                id: Math.random().toString(36).substr(2, 9),
-                ...formData
-            };
-            setRules(prev => [...prev, newRule]);
-            toast.success("New rule created successfully.");
-            logAction({
-                type: "USER_ACTION",
-                source: "AlertsConfig",
-                message: `Rule ${formData.name} created.`
-            });
+            toast.error(result.error || "Failed to save rule.");
         }
-        setIsDialogOpen(false);
     };
 
-    const handleDelete = (id: string) => {
+    const handleDelete = async (id: string) => {
         const ruleName = rules.find(r => r.id === id)?.name || id;
-        setRules(prev => prev.filter(r => r.id !== id));
-        toast.success("Rule deleted.");
-        logAction({
-            type: "USER_ACTION",
-            source: "AlertsConfig",
-            message: `Rule ${ruleName} deleted.`
-        });
+        const result = await deleteAlertRule(id);
+
+        if (result.success) {
+            await fetchRules(); // Refresh table from API
+            toast.success("Rule deleted.");
+            logAction({
+                type: "USER_ACTION",
+                source: "AlertsConfig",
+                message: `Rule ${ruleName} deleted.`
+            });
+        } else {
+            toast.error(result.error || "Failed to delete rule.");
+        }
     };
 
     const severityBadge = (severity: SeverityLevel) => {
@@ -334,12 +314,25 @@ export default function AlertsConfiguration() {
                                     placeholder="Value"
                                     type="number"
                                 />
-                                <Input
+                                <Select
                                     value={formData.thresholdUnit}
-                                    onChange={e => setFormData({ ...formData, thresholdUnit: e.target.value })}
-                                    className="bg-slate-950 border-slate-700 w-20"
-                                    placeholder="Unit"
-                                />
+                                    onValueChange={(v) => setFormData({ ...formData, thresholdUnit: v })}
+                                >
+                                    <SelectTrigger className="bg-slate-950 border-slate-700 w-[100px]">
+                                        <SelectValue placeholder="Unit" />
+                                    </SelectTrigger>
+                                    <SelectContent className="bg-slate-900 border-slate-800 text-white">
+                                        <SelectItem value="%">%</SelectItem>
+                                        <SelectItem value="m">m</SelectItem>
+                                        <SelectItem value="s">s</SelectItem>
+                                        <SelectItem value="°C">°C</SelectItem>
+                                        <SelectItem value="m/s">m/s</SelectItem>
+                                        <SelectItem value="W">W</SelectItem>
+                                        <SelectItem value="V">V</SelectItem>
+                                        <SelectItem value="min">min</SelectItem>
+                                        <SelectItem value="°">°</SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </div>
                         </div>
                         <div className="grid grid-cols-4 items-center gap-4">

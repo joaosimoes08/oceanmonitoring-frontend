@@ -3,8 +3,16 @@ import CustomFleetMap from "@/components/fleet/CustomFleetMap";
 import SidebarStats from "@/components/fleet/SidebarStats";
 import { Buoy } from "@/components/fleet/FleetMap";
 
+import { getBuoyBattery } from "@/app/actions/getBuoyBattery";
+
 export default async function FleetPage() {
-    const { success, data } = await getBuoys();
+    const buoyDataPromise = getBuoys();
+    const batteryDataPromise = getBuoyBattery();
+
+    const [buoyResult, batteryResult] = await Promise.all([buoyDataPromise, batteryDataPromise]);
+
+    const { success, data } = buoyResult;
+    const batteryMap = batteryResult.success && batteryResult.data ? batteryResult.data : {};
 
     // Map backend data to UI Buoy interface
     // IF fetch fails, fallback to empty array or minimal structure
@@ -15,7 +23,7 @@ export default async function FleetPage() {
             lat: b.ref_latitude || 38.7223,
             lng: b.ref_longitude || -9.1393,
             location: "Atlantic Ocean", // Placeholder as backend doesn't store this yet
-            battery: Math.floor(Math.random() * 40) + 60, // Mock 60-100%
+            battery: batteryMap[b.id] ?? 0,
             signal: Math.floor(Math.random() * 40) + 60, // Mock 60-100%
             status: (b.status?.toLowerCase() === 'active') ? 'active' : 'inactive',
             driftDistance: Math.floor(Math.random() * 20), // Mock

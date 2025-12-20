@@ -1,74 +1,105 @@
 "use server";
 
+import { revalidateTag } from "next/cache";
+
+export type AlertSeverity = 'info' | 'warning' | 'critical';
+export type AlertStatus = 'active' | 'ignored' | 'resolved';
+
+export interface Alert {
+    id: string;
+    buoyId?: string | null;
+    severity: AlertSeverity;
+    message: string;
+    source: string;
+    timestamp: string;
+    status: AlertStatus;
+    createdAt?: string;
+}
+
+interface AlertDTO {
+    id: string;
+    buoy_id?: string | null;
+    severity: string;
+    message: string;
+    source: string;
+    timestamp: string;
+    status: string;
+    created_at?: string;
+}
+
+const BACKEND_URL = process.env.BACKEND_API_URL || "http://localhost:3001/api/v1";
+const BEARER_TOKEN = process.env.API_BEARER_TOKEN || "meow";
+
+function getHeaders() {
+    return {
+        "Authorization": `Bearer ${BEARER_TOKEN}`,
+        "Content-Type": "application/json",
+    };
+}
+
 export async function getAlerts() {
-    const backendUrl = process.env.BACKEND_API_URL || "http://localhost:3001/api/v1";
-    const bearerToken = process.env.API_BEARER_TOKEN || "meow";
-
     try {
-        // In a real scenario, this would fetch from the API
-        // const response = await fetch(`${backendUrl}/alerts`, {
-        //     headers: {
-        //         "Authorization": `Bearer ${bearerToken}`,
-        //         "Content-Type": "application/json",
-        //     },
-        //     next: { revalidate: 60, tags: ['alerts'] },
-        // });
+        const response = await fetch(`${BACKEND_URL}/alerts`, {
+            headers: getHeaders(),
+            next: { revalidate: 60, tags: ['alerts'] },
+        });
 
-        // if (!response.ok) {
-        //     throw new Error(`Backend API error: ${response.statusText}`);
-        // }
+        if (!response.ok) {
+            throw new Error(`Backend API error: ${response.statusText}`);
+        }
 
-        // const data = await response.json();
-        // return { success: true, data };
+        const data: AlertDTO[] = await response.json();
 
-        // For now, return the mock data to match existing UI
-        const MOCK_ALERTS = [
-            {
-                id: "1",
-                severity: "critical",
-                message: "Battery level critical (5%)",
-                source: "Buoy-Alpha-01",
-                timestamp: "2024-05-10 14:32:00",
-                status: "active",
-            },
-            {
-                id: "2",
-                severity: "warning",
-                message: "High wave height detected (4.2m)",
-                source: "Buoy-Beta-04",
-                timestamp: "2024-05-10 12:15:00",
-                status: "active",
-            },
-            {
-                id: "3",
-                severity: "info",
-                message: "Firmware update available",
-                source: "System",
-                timestamp: "2024-05-09 09:00:00",
-                status: "active",
-            },
-            {
-                id: "4",
-                severity: "warning",
-                message: "Connection unstable",
-                source: "Buoy-Gamma-02",
-                timestamp: "2024-05-08 18:45:00",
-                status: "ignored",
-            },
-            {
-                id: "6",
-                severity: "critical",
-                message: "GPS Signal Lost",
-                source: "Buoy-Delta-01",
-                timestamp: "2024-05-07 23:12:00",
-                status: "active",
-            }
-        ];
+        const alerts: Alert[] = data.map(dto => ({
+            id: dto.id,
+            buoyId: dto.buoy_id,
+            severity: dto.severity as AlertSeverity,
+            message: dto.message,
+            source: dto.source,
+            timestamp: dto.timestamp,
+            status: dto.status as AlertStatus,
+            createdAt: dto.created_at
+        }));
 
-        return { success: true, data: MOCK_ALERTS };
+        return { success: true, data: alerts };
 
     } catch (error) {
         console.error("Server Action getAlerts error:", error);
         return { success: false, error: "Failed to fetch alerts" };
+    }
+}
+
+export async function upsertAlert(alert: Partial<Alert> & { message?: string, severity?: AlertSeverity, source?: string }) {
+    try {
+        // Map to snake_case for backend
+        const payload = {
+            id: alert.id,
+            buoy_id: alert.buoyId,
+            severity: alert.severity,
+            message: alert.message,
+            source: alert.source,
+            timestamp: alert.timestamp,
+            status: alert.status
+        };
+
+        const response = await fetch(`${BACKEND_URL}/alerts`, {
+            method: "POST",
+            headers: getHeaders(),
+            body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`Backend API error: ${response.statusText} - ${errorText}`);
+        }
+
+        revalidateTag('alerts');
+        const data = await response.json();
+
+        return { success: true, data };
+
+    } catch (error) {
+        console.error("Server Action upsertAlert error:", error);
+        return { success: false, error: "Failed to save alert" };
     }
 }

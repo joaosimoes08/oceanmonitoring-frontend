@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
     Table,
     TableBody,
@@ -42,82 +42,25 @@ import { Bell, BellOff, Info, AlertTriangle, AlertOctagon, ChevronLeft, ChevronR
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { logAction } from "@/app/actions/logAction";
-
-export type AlertSeverity = "info" | "warning" | "critical";
-
-export interface Alert {
-    id: string;
-    severity: AlertSeverity;
-    message: string;
-    source: string;
-    timestamp: string;
-    status: "active" | "ignored";
-}
-
-// Initial Mock Data
-const INITIAL_ALERTS: Alert[] = [
-    {
-        id: "1",
-        severity: "critical",
-        message: "Battery level critical (5%)",
-        source: "Buoy-Alpha-01",
-        timestamp: "2024-05-10 14:32:00",
-        status: "active",
-    },
-    {
-        id: "2",
-        severity: "warning",
-        message: "High wave height detected (4.2m)",
-        source: "Buoy-Beta-04",
-        timestamp: "2024-05-10 12:15:00",
-        status: "active",
-    },
-    {
-        id: "3",
-        severity: "info",
-        message: "Firmware update available",
-        source: "System",
-        timestamp: "2024-05-09 09:00:00",
-        status: "active",
-    },
-    {
-        id: "4",
-        severity: "warning",
-        message: "Connection unstable",
-        source: "Buoy-Gamma-02",
-        timestamp: "2024-05-08 18:45:00",
-        status: "ignored",
-    },
-    {
-        id: "5",
-        severity: "info",
-        message: "Routine maintenance scheduled",
-        source: "Buoy-Alpha-03",
-        timestamp: "2024-05-08 10:00:00",
-        status: "active",
-    },
-    {
-        id: "6",
-        severity: "critical",
-        message: "GPS Signal Lost",
-        source: "Buoy-Delta-01",
-        timestamp: "2024-05-07 23:12:00",
-        status: "active",
-    },
-    {
-        id: "7",
-        severity: "warning",
-        message: "Temperature sensor drift",
-        source: "Buoy-Beta-02",
-        timestamp: "2024-05-07 15:30:00",
-        status: "ignored",
-    }
-];
+import { getAlerts, upsertAlert, Alert, AlertSeverity } from "@/app/actions/getAlerts";
 
 export default function TriggeredAlertsTable() {
-    const [alerts, setAlerts] = useState<Alert[]>(INITIAL_ALERTS);
+    const [alerts, setAlerts] = useState<Alert[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
+
+    const fetchAlertsData = async () => {
+        const result = await getAlerts();
+        if (result.success && result.data) {
+            setAlerts(result.data);
+        } else {
+            toast.error("Failed to load alerts");
+        }
+    };
+
+    useEffect(() => {
+        fetchAlertsData();
+    }, []);
 
     // Column Visibility State
     const [visibleColumns, setVisibleColumns] = useState({
@@ -141,18 +84,29 @@ export default function TriggeredAlertsTable() {
         }
     });
 
-    const handleIgnore = (id: string) => {
+    const handleIgnore = async (id: string) => {
+        // Optimistic update
+        const originalAlerts = [...alerts];
         setAlerts((prev) =>
             prev.map((alert) =>
                 alert.id === id ? { ...alert, status: "ignored" } : alert
             )
         );
-        toast.success("Alert ignored.");
-        logAction({
-            type: "USER_ACTION",
-            source: "AlertsTable",
-            message: `Alert ${id} ignored by user.`
-        });
+
+        const result = await upsertAlert({ id, status: "ignored" });
+
+        if (result.success) {
+            toast.success("Alert ignored.");
+            logAction({
+                type: "USER_ACTION",
+                source: "AlertsTable",
+                message: `Alert ${id} ignored by user.`
+            });
+            fetchAlertsData(); // Re-fetch to ensure consistency
+        } else {
+            setAlerts(originalAlerts); // Revert on failure
+            toast.error("Failed to ignore alert.");
+        }
     };
 
     // Pagination Logic
