@@ -34,7 +34,7 @@ export function WaveFrequencyChart() {
     const dominantPeriod = (1 / peak.frequency).toFixed(1);
 
     return (
-        <GlassCard className="p-6 h-full flex flex-col">
+        <GlassCard className="p-4 h-full flex flex-col">
             <div className="mb-4 flex justify-between items-start">
                 <div>
                     <h3 className="text-lg font-bold text-white">Wave Frequency Analysis</h3>
@@ -51,7 +51,7 @@ export function WaveFrequencyChart() {
                 <ResponsiveContainer width="100%" height="100%">
                     <AreaChart
                         data={data}
-                        margin={{ top: 10, right: 10, left: -20, bottom: 20 }}
+                        margin={{ top: 10, right: 10, left: -20, bottom: 35 }}
                     >
                         <defs>
                             <linearGradient id="colorPsd" x1="0" y1="0" x2="0" y2="1">
@@ -67,7 +67,7 @@ export function WaveFrequencyChart() {
                             fontSize={12}
                             tickLine={false}
                             axisLine={false}
-                            label={{ value: 'Frequency (Hz)', position: 'insideBottom', offset: -10, fill: '#64748b', fontSize: 12 }}
+                        //label={{ value: 'Frequency (Hz)', position: 'insideBottom', offset: -10, fill: '#64748b', fontSize: 12 }}
                         />
                         <YAxis
                             stroke="#94a3b8"

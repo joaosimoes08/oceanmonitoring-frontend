@@ -15,20 +15,49 @@ export default async function FleetPage() {
     const batteryMap = batteryResult.success && batteryResult.data ? batteryResult.data : {};
 
     // Map backend data to UI Buoy interface
-    // IF fetch fails, fallback to empty array or minimal structure
+    // Safe coordinate parser to handle "37,956" strings
+    const parseCoordinate = (val: any, fallback: number) => {
+        if (val === null || val === undefined) return fallback;
+        if (typeof val === 'number') return val;
+        const str = String(val).replace(',', '.');
+        const parsed = parseFloat(str);
+        return isNaN(parsed) ? fallback : parsed;
+    };
+
     const buoys: Buoy[] = (success && Array.isArray(data))
-        ? data.map((b: any) => ({
-            id: b.id || Math.random().toString(),
-            name: b.name || "Unknown",
-            lat: b.ref_latitude || 38.7223,
-            lng: b.ref_longitude || -9.1393,
-            location: "Atlantic Ocean", // Placeholder as backend doesn't store this yet
-            battery: batteryMap[b.id] ?? 0,
-            signal: Math.floor(Math.random() * 40) + 60, // Mock 60-100%
-            status: (b.status?.toLowerCase() === 'active') ? 'active' : 'inactive',
-            driftDistance: Math.floor(Math.random() * 20), // Mock
-            isBreached: false
-        }))
+        ? data.map((b: any, index: number) => {
+            const refLat = parseCoordinate(b.ref_latitude, 38.7223);
+            const refLng = parseCoordinate(b.ref_longitude, -9.1393);
+
+            // Use last known position if available and non-zero, otherwise fallback to reference
+            const lastLat = parseCoordinate(b.last_latitude, 0);
+            const lastLng = parseCoordinate(b.last_longitude, 0);
+
+            const hasLastPos = lastLat !== 0 && lastLng !== 0;
+            const currentLat = hasLastPos ? lastLat : refLat;
+            const currentLng = hasLastPos ? lastLng : refLng;
+
+            // Calculate drift in "coordinates" (Euclidean distance in degrees)
+            const driftDeg = Math.sqrt(
+                Math.pow(currentLat - refLat, 2) +
+                Math.pow(currentLng - refLng, 2)
+            );
+
+            return {
+                id: b.id || `fallback-buoy-${index}`,
+                name: b.name || "Unknown",
+                lat: currentLat,
+                lng: currentLng,
+                location: "Atlantic Ocean", // Placeholder
+                battery: batteryMap[b.id] ?? 0,
+                signal: 85,
+                status: (b.status?.toLowerCase() === 'active') ? 'active' : 'inactive',
+                driftDistance: driftDeg, // Now storing coordinate difference
+                isBreached: driftDeg > 0.002, // Example threshold for breach (approx 200m)
+                refLat: refLat,
+                refLng: refLng
+            };
+        })
         : [];
 
     return (

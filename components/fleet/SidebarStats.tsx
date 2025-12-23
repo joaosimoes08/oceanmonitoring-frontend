@@ -95,16 +95,23 @@ export default function SidebarStats({ buoys }: SidebarStatsProps) {
                     {buoys.map(buoy => {
                         const drift = buoy.driftDistance || 0;
                         const isBreached = buoy.isBreached || false;
-                        const maxSafeDistance = 100; // meters
-                        const percentage = Math.min(100, (drift / maxSafeDistance) * 100);
+
+                        // Thresholds in degrees (approximate)
+                        // 0.0001 deg ~ 11 meters
+                        const yellowThreshold = 0.0005; // ~55m
+                        const redThreshold = 0.001;     // ~111m
+
+                        // Calculate percentage for bar (max visual at red threshold * 1.5)
+                        const maxVisualDrift = redThreshold * 1.5;
+                        const percentage = Math.min(100, (drift / maxVisualDrift) * 100);
 
                         let colorClass = 'bg-emerald-400';
                         let textColorClass = 'text-emerald-400';
 
-                        if (isBreached) {
+                        if (isBreached || drift > redThreshold) {
                             colorClass = 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]';
                             textColorClass = 'text-red-500';
-                        } else if (drift > 50) {
+                        } else if (drift > yellowThreshold) {
                             colorClass = 'bg-yellow-400';
                             textColorClass = 'text-yellow-400';
                         }
@@ -113,13 +120,13 @@ export default function SidebarStats({ buoys }: SidebarStatsProps) {
                             <div key={buoy.id} className="flex flex-col gap-1">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
-                                        {isBreached && <AlertTriangle className="w-3 h-3 text-red-500 animate-pulse" />}
-                                        <span className={`text-xs font-medium ${isBreached ? 'text-red-400' : 'text-slate-300'}`}>
+                                        {(isBreached || drift > redThreshold) && <AlertTriangle className="w-3 h-3 text-red-500 animate-pulse" />}
+                                        <span className={`text-xs font-medium ${isBreached || drift > redThreshold ? 'text-red-400' : 'text-slate-300'}`}>
                                             {buoy.name}
                                         </span>
                                     </div>
                                     <span className={`text-xs font-mono font-bold ${textColorClass}`}>
-                                        {drift}m
+                                        {drift.toFixed(5)}°
                                     </span>
                                 </div>
                                 <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">

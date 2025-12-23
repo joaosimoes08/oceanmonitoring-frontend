@@ -1,14 +1,22 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { GlassCard } from "@/components/ui/glass-card";
 import { WaveForecastChart } from "@/components/waves/WaveForecastChart";
 import { WaveFrequencyChart } from "@/components/waves/WaveFrequencyChart";
 import { WaveSimulation } from "@/components/waves/WaveSimulation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { getWaveForecast } from "@/app/actions/getWaveForecast";
+
+interface BuoyUnit {
+    id: string;
+    name: string;
+    lat: number;
+    lng: number;
+}
 
 interface WavesClientProps {
-    units: string[];
+    units: BuoyUnit[];
 }
 
 // Helper to get next 7 days
@@ -30,7 +38,8 @@ const seededRandom = (seed: number) => {
 };
 
 // Helper to generate 24h data based on unit and date
-const generateDailyData = (unitName: string, dateStr: string) => {
+// Now accepts optional realForecastData array (24 hourly values)
+const generateDailyData = (unitName: string, dateStr: string, realForecastData?: number[]) => {
     // Create a base seed from unit name AND date string
     let seed = unitName.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0) +
         dateStr.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
@@ -40,15 +49,20 @@ const generateDailyData = (unitName: string, dateStr: string) => {
         const time = `${i.toString().padStart(2, '0')}:00`;
 
         // Use seeded random values
-        // We increment seed for each usage to get different "random" numbers
         const random1 = seededRandom(seed + i * 100);
         const random2 = seededRandom(seed + i * 100 + 1);
         const random3 = seededRandom(seed + i * 100 + 2);
         const random4 = seededRandom(seed + i * 100 + 3);
 
-        // Create a wave pattern with some randomness based on seed
-        const baseHeight = 2 + Math.sin((i + seed) / 3) * 1;
-        const height = Math.max(0.5, baseHeight + (random1 * 0.5));
+        // Determine height: use Real Data if available, otherwise mock
+        let height = 0;
+        if (realForecastData && realForecastData[i] !== undefined) {
+            height = realForecastData[i];
+        } else {
+            // Mock fallback
+            const baseHeight = 2 + Math.sin((i + seed) / 3) * 1;
+            height = Math.max(0.5, baseHeight + (random1 * 0.5));
+        }
 
         // Calculate energy based on height (simplified physics)
         const pzt = height * 150 + (random2 * 20);
@@ -77,16 +91,51 @@ export function WavesClient({ units }: WavesClientProps) {
     const [selectedTime, setSelectedTime] = useState("12:00");
     const [selectedDate, setSelectedDate] = useState(new Date());
 
+    // Cache for forecast data: { [unitId]: { [dateStr]: number[] } }
+    const [forecastCache, setForecastCache] = useState<Record<string, Record<string, number[]>>>({});
+
+    const currentUnit = units[currentUnitIndex] || { id: "default", name: "Unit 01", lat: 38.72, lng: -9.14 };
+    const currentUnitName = currentUnit.name;
+
+    // Fetch forecast when unit changes (if not already cached)
+    useEffect(() => {
+        const fetchForecast = async () => {
+            // Check if we already have data for this unit (for at least today)
+            const todayStr = new Date().toISOString().slice(0, 10);
+            if (forecastCache[currentUnit.id] && forecastCache[currentUnit.id][todayStr]) {
+                return;
+            }
+
+            const result = await getWaveForecast(currentUnit.lat, currentUnit.lng);
+            if (result.success && result.forecast) {
+                setForecastCache(prev => ({
+                    ...prev,
+                    [currentUnit.id]: result.forecast // result.forecast is { "2023-10-27": [h0, h1...], ... }
+                }));
+            }
+        };
+
+        fetchForecast();
+    }, [currentUnit.id, currentUnit.lat, currentUnit.lng]); // Don't depend on whole forecastCache to avoid loops
+
     const nextDays = useMemo(() => getNext7Days(), []);
 
     const nextUnit = () => setCurrentUnitIndex((prev) => (prev + 1) % units.length);
     const prevUnit = () => setCurrentUnitIndex((prev) => (prev - 1 + units.length) % units.length);
 
-    const currentUnitName = units[currentUnitIndex] || "Unit 01";
-
     const dailyData = useMemo(() => {
-        return generateDailyData(currentUnitName, selectedDate.toDateString());
-    }, [currentUnitName, selectedDate]);
+        // Format selected date to YYYY-MM-DD for cache lookup
+        // Note: toISOString uses UTC. Using local date components to match simple YYYY-MM-DD
+        const year = selectedDate.getFullYear();
+        const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+        const day = String(selectedDate.getDate()).padStart(2, '0');
+        const dateKey = `${year}-${month}-${day}`;
+
+        const unitForecasts = forecastCache[currentUnit.id] || {};
+        const realData = unitForecasts[dateKey];
+
+        return generateDailyData(currentUnitName, selectedDate.toDateString(), realData);
+    }, [currentUnitName, currentUnit.id, selectedDate, forecastCache]);
 
     // Get current wave height based on selected time
     const currentWaveHeight = useMemo(() => {
@@ -137,9 +186,37 @@ export function WavesClient({ units }: WavesClientProps) {
                             onClick={() => {
                                 const newDate = new Date(selectedDate);
                                 newDate.setDate(selectedDate.getDate() - 1);
-                                setSelectedDate(newDate);
+
+                                // Limit to 7 days in the past
+                                const today = new Date();
+                                const minDate = new Date(today);
+                                minDate.setDate(today.getDate() - 7);
+                                minDate.setHours(0, 0, 0, 0); // Normalize time
+                                newDate.setHours(0, 0, 0, 0);
+
+                                if (newDate >= minDate) {
+                                    setSelectedDate(newDate);
+                                }
                             }}
-                            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-white transition"
+                            disabled={(() => {
+                                const today = new Date();
+                                const minDate = new Date(today);
+                                minDate.setDate(today.getDate() - 7);
+                                minDate.setHours(0, 0, 0, 0);
+                                const checkDate = new Date(selectedDate);
+                                checkDate.setHours(0, 0, 0, 0);
+                                return checkDate <= minDate;
+                            })()}
+                            className={`w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-white transition ${(() => {
+                                const today = new Date();
+                                const minDate = new Date(today);
+                                minDate.setDate(today.getDate() - 7);
+                                minDate.setHours(0, 0, 0, 0);
+                                const checkDate = new Date(selectedDate);
+                                checkDate.setHours(0, 0, 0, 0);
+                                return checkDate <= minDate ? "opacity-30 cursor-not-allowed hover:bg-transparent" : "";
+                            })()
+                                }`}
                         >
                             <ChevronLeft className="w-4 h-4" />
                         </button>
@@ -157,9 +234,37 @@ export function WavesClient({ units }: WavesClientProps) {
                             onClick={() => {
                                 const newDate = new Date(selectedDate);
                                 newDate.setDate(selectedDate.getDate() + 1);
-                                setSelectedDate(newDate);
+
+                                // Limit to 7 days from today
+                                const today = new Date();
+                                const maxDate = new Date(today);
+                                maxDate.setDate(today.getDate() + 7);
+                                maxDate.setHours(0, 0, 0, 0); // Normalize time for comparison
+                                newDate.setHours(0, 0, 0, 0);
+
+                                if (newDate <= maxDate) {
+                                    setSelectedDate(newDate);
+                                }
                             }}
-                            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-white transition"
+                            disabled={(() => {
+                                const today = new Date();
+                                const maxDate = new Date(today);
+                                maxDate.setDate(today.getDate() + 7);
+                                maxDate.setHours(0, 0, 0, 0);
+                                const checkDate = new Date(selectedDate);
+                                checkDate.setHours(0, 0, 0, 0);
+                                return checkDate >= maxDate;
+                            })()}
+                            className={`w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-white transition ${(() => {
+                                const today = new Date();
+                                const maxDate = new Date(today);
+                                maxDate.setDate(today.getDate() + 7);
+                                maxDate.setHours(0, 0, 0, 0);
+                                const checkDate = new Date(selectedDate);
+                                checkDate.setHours(0, 0, 0, 0);
+                                return checkDate >= maxDate ? "opacity-30 cursor-not-allowed hover:bg-transparent" : "";
+                            })()
+                                }`}
                         >
                             <ChevronRight className="w-4 h-4" />
                         </button>

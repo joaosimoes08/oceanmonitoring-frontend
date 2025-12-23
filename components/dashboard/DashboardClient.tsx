@@ -13,21 +13,10 @@ import { ChevronRight, ChevronLeft, Zap } from "lucide-react";
 interface DashboardClientProps {
     units: string[];
     unitWindSpeeds?: Record<string, number>;
+    unitTideData?: Record<string, any>;
 }
 
-// Helper to generate consistent data based on unit name
-const generateUnitData = (unitName: string) => {
-    const seed = unitName.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    return {
-        // Wider range for demo purposes (1.5m to 4.5m)
-        height: (1.5 + (seed % 31) / 10).toFixed(1),
-        tide: (1 + (seed % 5) / 10).toFixed(1),
-        period: 8 + (seed % 4),
-        power: 400 + (seed % 100)
-    };
-};
-
-export function DashboardClient({ units, unitWindSpeeds = {} }: DashboardClientProps) {
+export function DashboardClient({ units, unitWindSpeeds = {}, unitTideData = {} }: DashboardClientProps) {
     const [currentUnitIndex, setCurrentUnitIndex] = useState(0);
 
     const nextUnit = () => {
@@ -41,18 +30,81 @@ export function DashboardClient({ units, unitWindSpeeds = {} }: DashboardClientP
     const currentUnitName = units[currentUnitIndex] || "Unit 01";
     const currentWindSpeed = unitWindSpeeds[currentUnitName] || 0;
 
+    // Helper to generate consistent data based on unit name, mixed with real data if available
+    const getUnitMetrics = (unitName: string) => {
+        const seed = unitName.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
+
+        let tideValue = (1 + (seed % 5) / 10).toFixed(1);
+        let chartData: any[] = [];
+
+        // Use real tide data if available
+        const tideData = unitTideData[unitName];
+        if (tideData && tideData.time && tideData.sea_level_height_msl) {
+            // Find current hour index
+            const now = new Date();
+            const currentHourStr = now.toISOString().slice(0, 13); // "YYYY-MM-DDTHH"
+
+            // Find index matching current hour (approximate string match)
+            // Open-Meteo returns ISO strings like "2023-10-27T00:00"
+            const currentIndex = tideData.time.findIndex((t: string) => t.startsWith(currentHourStr));
+
+            if (currentIndex !== -1 && tideData.sea_level_height_msl[currentIndex] !== null) {
+                tideValue = tideData.sea_level_height_msl[currentIndex].toFixed(2);
+            } else {
+                tideValue = "NaN";
+            }
+
+            // Format chart data (every 4 hours)
+            // Start from 00:00 today
+            const todayStr = now.toISOString().slice(0, 10);
+            tideData.time.forEach((timeStr: string, index: number) => {
+                if (timeStr.startsWith(todayStr)) {
+                    const hour = parseInt(timeStr.slice(11, 13), 10);
+                    if (hour % 4 === 0) { // 00:00, 04:00, ...
+                        chartData.push({
+                            time: timeStr.slice(11, 16), // "HH:MM"
+                            height: parseFloat((1.5 + (seed % 31) / 10 + Math.random() * 0.5).toFixed(1)), // Mock wave height variation
+                            tide: tideData.sea_level_height_msl[index]
+                        });
+                    }
+                }
+            });
+        }
+
+        // Fallback chart data if real data missing or empty
+        if (chartData.length === 0) {
+            chartData = [
+                { time: '00:00', height: 1.2, tide: 0.5 },
+                { time: '04:00', height: 2.1, tide: 0.8 },
+                { time: '08:00', height: 1.5, tide: 1.2 },
+                { time: '12:00', height: 1.8, tide: 0.9 },
+                { time: '16:00', height: 2.5, tide: 1.5 },
+                { time: '20:00', height: 1.4, tide: 1.0 },
+                { time: '24:00', height: 1.9, tide: 0.7 },
+            ];
+        }
+
+        return {
+            height: (1.5 + (seed % 31) / 10).toFixed(1),
+            tide: tideValue,
+            period: 8 + (seed % 4),
+            power: 400 + (seed % 100),
+            chartData: chartData
+        };
+    };
+
     // Generate data based on the selected unit
     const currentData = useMemo(() => {
-        return generateUnitData(currentUnitName);
-    }, [currentUnitName]);
+        return getUnitMetrics(currentUnitName);
+    }, [currentUnitName, unitTideData]); // Re-run if tide data changes
 
     // Calculate total power from all units
     const totalPower = useMemo(() => {
         return units.reduce((sum, unit) => {
-            const data = generateUnitData(unit);
+            const data = getUnitMetrics(unit);
             return sum + data.power;
         }, 0);
-    }, [units]);
+    }, [units, unitTideData]);
 
     return (
         // ROOT CONTAINER: Normal flow, respects layout padding
@@ -95,7 +147,7 @@ export function DashboardClient({ units, unitWindSpeeds = {} }: DashboardClientP
                     {/* Flexible Chart: Reduced height impact */}
                     <div className="flex-1 min-h-[200px] relative">
                         <div className="absolute inset-0">
-                            <WaveChart />
+                            <WaveChart data={currentData.chartData} />
                         </div>
                     </div>
 

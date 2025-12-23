@@ -10,7 +10,7 @@ export async function getBuoys() {
                 "Authorization": `Bearer ${bearerToken}`,
                 "Content-Type": "application/json",
             },
-            next: { revalidate: 3600, tags: ['buoys'] },
+            next: { revalidate: 0, tags: ['buoys'] },
         });
 
         if (!response.ok) {

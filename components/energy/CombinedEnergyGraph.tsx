@@ -58,10 +58,12 @@ export function CombinedEnergyGraph() {
                         <Tooltip
                             contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', color: '#f8fafc' }}
                             itemStyle={{ fontSize: '12px' }}
+                            formatter={(value: number, name: string) => [`${value} V`, name]}
                         />
                         <Area
                             type="monotone"
                             dataKey="electro"
+                            name="Electromagnetic"
                             stroke="#06b6d4"
                             strokeWidth={3}
                             fillOpacity={1}
@@ -71,6 +73,7 @@ export function CombinedEnergyGraph() {
                         <Area
                             type="monotone"
                             dataKey="piezo"
+                            name="Piezoelectric"
                             stroke="#a855f7"
                             strokeWidth={3}
                             fillOpacity={1}

@@ -25,7 +25,7 @@ export function CurrentConditions({
         {/* Tide Level */}
         <div className="flex flex-col border-l border-white/5 pl-2">
           <span className="text-[9px] text-slate-500 uppercase mb-0.5">Tide Level</span>
-          <span className="text-xl font-bold text-white">+{data.tide}m</span>
+          <span className="text-xl font-bold text-white">{data.tide}m</span>
         </div>
 
         {/* Period */}

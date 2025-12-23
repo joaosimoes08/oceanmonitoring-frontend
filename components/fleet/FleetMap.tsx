@@ -35,6 +35,8 @@ export interface Buoy {
     status: 'active' | 'inactive';
     driftDistance?: number;
     isBreached?: boolean;
+    refLat?: number;
+    refLng?: number;
 }
 
 const buoys: Buoy[] = [

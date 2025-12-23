@@ -9,7 +9,8 @@ import {
 import { UserManagementTab } from "@/components/settings/UserManagementTab";
 import { BuoyManagementTab } from "@/components/settings/BuoyManagementTab";
 import { SystemLogsTab } from "@/components/settings/SystemLogsTab";
-import { Settings, Users, Anchor, FileText } from "lucide-react";
+import { ExportContentTab } from "@/components/settings/ExportContentTab";
+import { Settings, Users, Anchor, FileText, Database } from "lucide-react";
 
 export default function SettingsPage() {
     return (
@@ -36,6 +37,10 @@ export default function SettingsPage() {
                         <FileText className="w-4 h-4 mr-2" />
                         System Logs
                     </TabsTrigger>
+                    <TabsTrigger value="export" className="flex-1 min-w-[120px] text-slate-400 hover:text-white data-[state=active]:bg-cyan-500 data-[state=active]:text-white transition-colors">
+                        <Database className="w-4 h-4 mr-2" />
+                        Export Content
+                    </TabsTrigger>
                 </TabsList>
 
                 <div className="mt-6">
@@ -47,6 +52,9 @@ export default function SettingsPage() {
                     </TabsContent>
                     <TabsContent value="logs" className="m-0 focus-visible:outline-none">
                         <SystemLogsTab />
+                    </TabsContent>
+                    <TabsContent value="export" className="m-0 focus-visible:outline-none">
+                        <ExportContentTab />
                     </TabsContent>
                 </div>
             </Tabs>

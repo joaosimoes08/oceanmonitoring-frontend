@@ -45,7 +45,7 @@ export function EnergyBar({
         <div className="flex flex-col gap-1 flex-1 sm:flex-none sm:min-w-[140px]">
           <div className="flex items-center gap-2 hidden sm:flex">
             <ArrowUp className="w-3 h-3 sm:w-4 sm:h-4 text-cyan-400" />
-            <span className="text-[10px] sm:text-xs font-bold text-white uppercase">+{data.tide}m</span>
+            <span className="text-[10px] sm:text-xs font-bold text-white uppercase">{data.tide}m</span>
           </div>
           <div className="flex items-center gap-2 justify-center sm:justify-start">
             <span className="text-[9px] sm:text-[10px] text-slate-400 hidden sm:inline">Tide</span>
@@ -56,7 +56,7 @@ export function EnergyBar({
             </div>
             <div className="flex flex-col sm:flex-row items-center">
               <ArrowUp className="w-3 h-3 text-cyan-400 sm:hidden mb-0.5" />
-              <span className="text-xs sm:text-xs font-bold text-white sm:hidden">+{data.tide}m</span>
+              <span className="text-xs sm:text-xs font-bold text-white sm:hidden">{data.tide}m</span>
             </div>
           </div>
         </div>

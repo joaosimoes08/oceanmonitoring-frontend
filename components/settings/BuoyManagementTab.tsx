@@ -30,6 +30,7 @@ import { getBuoys } from "@/app/actions/getBuoys";
 import { updateBuoy } from "@/app/actions/updateBuoy";
 import { createBuoy } from "@/app/actions/createBuoy";
 import { deleteBuoy } from "@/app/actions/deleteBuoy";
+import { uploadFirmware } from "@/app/actions/uploadFirmware";
 
 interface Buoy {
     id: string; // Assuming an ID field exists for deletion
@@ -65,6 +66,9 @@ export function BuoyManagementTab() {
     // Upload State
     const [uploadingBuoy, setUploadingBuoy] = useState<any>(null);
     const [isUploadOpen, setIsUploadOpen] = useState(false);
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [firmwareVersion, setFirmwareVersion] = useState("");
+    const [isUploading, setIsUploading] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     // Delete State
@@ -168,6 +172,8 @@ export function BuoyManagementTab() {
 
     const openUpload = (buoy: any) => {
         setUploadingBuoy(buoy);
+        setSelectedFile(null);
+        setFirmwareVersion("");
         setIsUploadOpen(true);
     };
 
@@ -191,7 +197,7 @@ export function BuoyManagementTab() {
         }
     };
 
-    const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
 
@@ -199,17 +205,50 @@ export function BuoyManagementTab() {
             toast.error("Invalid file format. Please upload a .bin file.");
             return;
         }
+        setSelectedFile(file);
+    };
 
-        // Simulate upload
-        toast.promise(
-            new Promise((resolve) => setTimeout(resolve, 2000)),
-            {
-                loading: 'Uploading firmware...',
-                success: 'Firmware updated successfully!',
-                error: 'Upload failed',
+    const calculateSHA256 = async (file: File): Promise<string> => {
+        const buffer = await file.arrayBuffer();
+        const hashBuffer = await crypto.subtle.digest("SHA-256", buffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const hashHex = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+        return hashHex;
+    };
+
+    const handleUploadSubmit = async () => {
+        if (!selectedFile || !firmwareVersion || !uploadingBuoy) {
+            toast.error("Please select a file and enter a version.");
+            return;
+        }
+
+        setIsUploading(true);
+        try {
+            // 1. Calculate SHA256
+            const sha256 = await calculateSHA256(selectedFile);
+
+            // 2. Prepare FormData
+            const formData = new FormData();
+            formData.append("file", selectedFile);
+            formData.append("version", firmwareVersion);
+            formData.append("buoy_id", uploadingBuoy.id);
+            formData.append("sha256", sha256);
+
+            // 3. Call Server Action
+            const result = await uploadFirmware(formData);
+
+            if (result.success) {
+                toast.success("Firmware uploaded successfully!");
+                setIsUploadOpen(false);
+            } else {
+                toast.error(result.error || "Upload failed");
             }
-        );
-        setIsUploadOpen(false);
+        } catch (error) {
+            toast.error("An error occurred during upload.");
+            console.error(error);
+        } finally {
+            setIsUploading(false);
+        }
     };
 
     if (isLoading) {
@@ -502,11 +541,24 @@ export function BuoyManagementTab() {
                     <DialogHeader>
                         <DialogTitle>Update Firmware: {uploadingBuoy?.name}</DialogTitle>
                         <DialogDescription className="text-slate-400">
-                            Upload a new .bin firmware file to flash the unit.
+                            Upload a new .bin firmware file and specify the version.
                         </DialogDescription>
                     </DialogHeader>
 
-                    <div className="py-4">
+                    <div className="py-4 space-y-4">
+                        {/* Version Input */}
+                        <div className="grid gap-2">
+                            <Label htmlFor="fw-version" className="text-slate-300">Firmware Version</Label>
+                            <Input
+                                id="fw-version"
+                                value={firmwareVersion}
+                                onChange={(e) => setFirmwareVersion(e.target.value)}
+                                placeholder="e.g., 1.0.2"
+                                className="bg-slate-950 border-slate-800 text-white"
+                            />
+                        </div>
+
+                        {/* File Upload Area */}
                         <div className="border border-amber-500/20 bg-amber-500/5 p-4 rounded-lg">
                             <h4 className="flex items-center gap-2 text-amber-400 text-sm font-semibold mb-3">
                                 <FileCode className="w-4 h-4" /> Firmware File (.bin)
@@ -517,21 +569,41 @@ export function BuoyManagementTab() {
                                     type="file"
                                     accept=".bin"
                                     ref={fileInputRef}
-                                    onChange={handleFileUpload}
+                                    onChange={handleFileSelect}
                                     className="hidden"
                                     id="firmware-upload"
                                 />
-                                <div className="flex flex-col items-center justify-center border-2 border-dashed border-slate-700 rounded-lg p-6 hover:bg-slate-800/50 transition-colors cursor-pointer" onClick={() => fileInputRef.current?.click()}>
-                                    <Upload className="w-8 h-8 text-slate-500 mb-2" />
-                                    <span className="text-sm text-slate-400">Click to select file</span>
-                                    <span className="text-xs text-slate-600 mt-1">Maximum size: 4MB</span>
+                                <div
+                                    className={`flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-6 transition-colors cursor-pointer ${selectedFile ? 'border-emerald-500/50 bg-emerald-500/5' : 'border-slate-700 hover:bg-slate-800/50'}`}
+                                    onClick={() => fileInputRef.current?.click()}
+                                >
+                                    {selectedFile ? (
+                                        <>
+                                            <FileCode className="w-8 h-8 text-emerald-500 mb-2" />
+                                            <span className="text-sm text-emerald-400 font-medium">{selectedFile.name}</span>
+                                            <span className="text-xs text-slate-500 mt-1">{(selectedFile.size / 1024).toFixed(1)} KB</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Upload className="w-8 h-8 text-slate-500 mb-2" />
+                                            <span className="text-sm text-slate-400">Click to select file</span>
+                                            <span className="text-xs text-slate-600 mt-1">Maximum size: 4MB</span>
+                                        </>
+                                    )}
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <DialogFooter>
-                        <Button variant="ghost" onClick={() => setIsUploadOpen(false)} className="text-slate-400">Cancel</Button>
+                        <Button variant="ghost" onClick={() => setIsUploadOpen(false)} className="text-slate-400" disabled={isUploading}>Cancel</Button>
+                        <Button
+                            onClick={handleUploadSubmit}
+                            className="bg-amber-500 hover:bg-amber-600 text-white"
+                            disabled={isUploading || !selectedFile || !firmwareVersion}
+                        >
+                            {isUploading ? "Uploading..." : "Upload & Flash"}
+                        </Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
