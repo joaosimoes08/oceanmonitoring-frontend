@@ -5,11 +5,11 @@ import { getAlertRules } from "@/app/actions/alertRulesActions";
 import { getBuoyBattery } from "@/app/actions/getBuoyBattery";
 import { getBuoys } from "@/app/actions/getBuoys";
 import { getAlerts, upsertAlert, Alert, AlertSeverity } from "@/app/actions/getAlerts";
-import { toast } from "sonner";
-import { AlertTriangle, BatteryWarning, CheckCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export function AlertChecker() {
     const hasChecked = useRef(false);
+    const router = useRouter();
 
     useEffect(() => {
         if (hasChecked.current) return;
@@ -45,91 +45,138 @@ export function AlertChecker() {
                     return (priority[b.severity as keyof typeof priority] || 0) - (priority[a.severity as keyof typeof priority] || 0);
                 });
 
+                // Helper to refresh server components (GlobalAlerts)
+                const notifyChange = () => {
+                    router.refresh();
+                };
+
                 for (const buoy of buoys) {
+                    // --- BATTERY CHECKS ---
                     const batteryLevel = batteryMap[buoy.id] ?? 0;
 
-                    // Find if there's an existing battery alert for this buoy
-                    // We check for any alert linked to this buoy that contains "Battery level" in the message
-                    // This creates a "singleton" battery alert per buoy to avoid spamming multiple alerts for different thresholds
-                    const existingAlert = existingAlerts.find(a =>
+                    const existingBatteryAlert = existingAlerts.find(a =>
                         a.buoyId === buoy.id &&
                         a.message.toLowerCase().includes("battery level") &&
                         a.status !== 'resolved'
                     );
 
-                    let violationRule = null;
-
-                    // Find the highest severity rule violated
+                    let batteryViolationRule = null;
                     for (const rule of batteryRules) {
                         const threshold = parseFloat(rule.thresholdValue);
                         if (!isNaN(threshold) && batteryLevel <= threshold) {
-                            violationRule = rule;
-                            break; // Stop at highest priority violation
+                            batteryViolationRule = rule;
+                            break;
                         }
                     }
 
-                    if (violationRule) {
-                        // VIOLATION DETECTED
-                        const message = `Battery level is ${batteryLevel}% (Threshold: ${violationRule.thresholdValue}%)`;
-
-                        if (!existingAlert) {
-                            // CREATE NEW ALERT
-                            const newAlert = await upsertAlert({
+                    if (batteryViolationRule) {
+                        const message = `Battery level is ${batteryLevel}% (Threshold: ${batteryViolationRule.thresholdValue}%)`;
+                        if (!existingBatteryAlert) {
+                            await upsertAlert({
                                 buoyId: buoy.id,
-                                severity: violationRule.severity as AlertSeverity,
+                                severity: batteryViolationRule.severity as AlertSeverity,
                                 message: message,
                                 source: buoy.name,
                                 status: 'active',
                                 timestamp: new Date().toISOString()
                             });
-
-                            if (newAlert.success) {
-                                stateChanged = true;
-                            }
-                        } else {
-                            // EXISTING ALERT
-                            if (existingAlert.status === 'active') {
-                                // Update severity/message if changed, or just notify
-                                // We always notify on load if active, as requested
-                                // We always notify on load if active, as requested
-                                // BUT user requested to remove the "white" notification which duplicates the "red" GlobalAlerts
-                                // So we will comment this out for existing alerts
-                                /*
-                                toast(message, {
-                                    description: `Buoy: ${buoy.name} (Active Alert)`,
-                                    duration: 5000,
+                            notifyChange();
+                        } else if (existingBatteryAlert.status === 'active') {
+                            if (existingBatteryAlert.message !== message || existingBatteryAlert.severity !== batteryViolationRule.severity) {
+                                await upsertAlert({
+                                    id: existingBatteryAlert.id,
+                                    message: message,
+                                    severity: batteryViolationRule.severity as AlertSeverity,
+                                    timestamp: new Date().toISOString()
                                 });
-                                */
-
-                                // Optionally update the message if percentage changed
-                                if (existingAlert.message !== message || existingAlert.severity !== violationRule.severity) {
-                                    await upsertAlert({
-                                        id: existingAlert.id,
-                                        message: message,
-                                        severity: violationRule.severity as AlertSeverity,
-                                        timestamp: new Date().toISOString()
-                                    });
-                                }
+                                notifyChange();
                             }
-                            // If status is 'ignored', we do nothing (suppress notification)
                         }
-
                     } else {
-                        // NO VIOLATION (RECOVERY)
-                        if (existingAlert) {
-                            // Resolve the existing alert
+                        if (existingBatteryAlert) {
                             await upsertAlert({
-                                id: existingAlert.id,
+                                id: existingBatteryAlert.id,
                                 status: 'resolved',
                                 message: `Battery recovered to ${batteryLevel}%`,
                                 timestamp: new Date().toISOString()
                             });
+                            notifyChange();
+                        }
+                    }
 
-                            toast(`Battery Resolved: ${buoy.name}`, {
-                                description: `Level is now ${batteryLevel}%`,
-                                duration: 4000,
-                                icon: <CheckCircle className="text-green-500" />
-                            });
+                    // --- DRIFT CHECKS ---
+                    // "GPS Location" rules
+                    const driftRules = rules.filter(r => r.target === "GPS Location");
+                    // Sort by severity (Critical first)
+                    driftRules.sort((a, b) => {
+                        const priority = { critical: 3, warning: 2, info: 1 };
+                        return (priority[b.severity as keyof typeof priority] || 0) - (priority[a.severity as keyof typeof priority] || 0);
+                    });
+
+                    if (driftRules.length > 0) {
+                        // Map DB fields to local variables for clarity
+                        // The user specified DB columns: last_latitude, last_longitude, ref_latitude, ref_longitude
+                        const lat = (buoy as any).last_latitude ?? buoy.lat;
+                        const lng = (buoy as any).last_longitude ?? buoy.lng;
+                        const refLat = (buoy as any).ref_latitude ?? buoy.refLat;
+                        const refLng = (buoy as any).ref_longitude ?? buoy.refLng;
+
+                        if (lat != null && lng != null && refLat != null && refLng != null) {
+                            // Calculate Euclidean distance in degrees
+                            const latDiff = lat - refLat;
+                            const lngDiff = lng - refLng;
+                            const drift = Math.sqrt(latDiff * latDiff + lngDiff * lngDiff);
+
+                            const existingDriftAlert = existingAlerts.find(a =>
+                                a.buoyId === buoy.id &&
+                                a.message.toLowerCase().includes("drift") &&
+                                a.status !== 'resolved'
+                            );
+
+                            let driftViolationRule = null;
+                            for (const rule of driftRules) {
+                                const threshold = parseFloat(rule.thresholdValue);
+                                if (!isNaN(threshold) && drift >= threshold) {
+                                    driftViolationRule = rule;
+                                    break;
+                                }
+                            }
+
+                            if (driftViolationRule) {
+                                const message = `Location drift detected: ${drift.toFixed(4)}° (Threshold: ${driftViolationRule.thresholdValue}°)`;
+
+                                if (!existingDriftAlert) {
+                                    await upsertAlert({
+                                        buoyId: buoy.id,
+                                        severity: driftViolationRule.severity as AlertSeverity,
+                                        message: message,
+                                        source: buoy.name,
+                                        status: 'active',
+                                        timestamp: new Date().toISOString()
+                                    });
+                                    notifyChange();
+                                } else if (existingDriftAlert.status === 'active') {
+                                    if (existingDriftAlert.message !== message || existingDriftAlert.severity !== driftViolationRule.severity) {
+                                        await upsertAlert({
+                                            id: existingDriftAlert.id,
+                                            message: message,
+                                            severity: driftViolationRule.severity as AlertSeverity,
+                                            timestamp: new Date().toISOString()
+                                        });
+                                        notifyChange();
+                                    }
+                                }
+                            } else {
+                                if (existingDriftAlert) {
+                                    await upsertAlert({
+                                        id: existingDriftAlert.id,
+                                        status: 'resolved',
+                                        message: `Location stabilized. Drift: ${drift.toFixed(4)}°`,
+                                        timestamp: new Date().toISOString()
+                                    });
+                                    notifyChange();
+                                }
+                            }
                         }
                     }
                 }
