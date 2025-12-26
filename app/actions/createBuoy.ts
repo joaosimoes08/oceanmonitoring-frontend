@@ -35,7 +35,7 @@ export async function createBuoy(buoy: BuoyInput) {
         const data = await response.json();
 
         // Revalidate the buoys cache tag to ensure immediate UI updates
-        revalidateTag('buoys');
+        revalidateTag('buoys', 'max');
 
         // Log action
         await logAction({

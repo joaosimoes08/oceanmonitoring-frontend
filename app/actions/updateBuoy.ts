@@ -31,7 +31,7 @@ export async function updateBuoy(buoy: Buoy) {
         }
 
         const data = await response.json();
-        revalidateTag('buoys');
+        revalidateTag('buoys', 'max');
 
         await logAction({
             type: "USER_ACTION",

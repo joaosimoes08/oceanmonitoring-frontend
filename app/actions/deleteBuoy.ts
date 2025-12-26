@@ -23,7 +23,7 @@ export async function deleteBuoy(id: string, name: string) {
         }
 
         const data = await response.json();
-        revalidateTag('buoys');
+        revalidateTag('buoys', 'max');
 
         await logAction({
             type: "USER_ACTION",
