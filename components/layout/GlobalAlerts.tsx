@@ -56,15 +56,15 @@ function AlertStack({
                         {/* Background Cards for Stack Effect */}
                         {alerts.length > 1 && (
                             <>
-                                <div className="absolute top-2 left-2 w-full h-full bg-white/5 border border-white/10 rounded-xl transform scale-[0.96] translate-y-1 -z-10" />
+                                <div className="absolute top-2 left-2 w-full h-full bg-slate-900 border border-white/10 rounded-xl transform scale-[0.96] translate-y-1 -z-10" />
                                 {alerts.length > 2 && (
-                                    <div className="absolute top-4 left-4 w-full h-full bg-white/5 border border-white/10 rounded-xl transform scale-[0.92] translate-y-2 -z-20" />
+                                    <div className="absolute top-4 left-4 w-full h-full bg-slate-900 border border-white/10 rounded-xl transform scale-[0.92] translate-y-2 -z-20" />
                                 )}
                             </>
                         )}
 
                         {/* Top Card */}
-                        <div className={`flex items-start gap-3 p-4 rounded-xl border glass-prominent ${colorClass}`}>
+                        <div className={`flex items-start gap-3 p-4 rounded-xl border shadow-lg ${colorClass}`}>
                             <div className="flex-shrink-0 mt-0.5">{icon}</div>
                             <div className="flex-1 min-w-0">
                                 <div className="flex justify-between items-start">
@@ -190,16 +190,16 @@ export function GlobalAlerts({ alerts }: GlobalAlertsProps) {
     // 4. Styles Helpers
     const severityStyles = {
         critical: {
-            color: "border-red-500/50 bg-red-500/90 text-red-50",
-            icon: <AlertOctagon className="w-5 h-5 text-red-100" />
+            color: "border-red-600 bg-red-600 text-white",
+            icon: <AlertOctagon className="w-5 h-5 text-white" />
         },
         warning: {
-            color: "border-yellow-500/50 bg-yellow-500/90 text-yellow-950",
-            icon: <AlertTriangle className="w-5 h-5 text-yellow-900" />
+            color: "border-yellow-500 bg-yellow-500 text-white",
+            icon: <AlertTriangle className="w-5 h-5 text-white" />
         },
         info: {
-            color: "border-slate-500/50 bg-slate-600/90 text-slate-50",
-            icon: <Info className="w-5 h-5 text-slate-200" />
+            color: "border-green-600 bg-green-600 text-white",
+            icon: <Info className="w-5 h-5 text-white" />
         }
     };
 
