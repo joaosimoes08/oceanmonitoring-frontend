@@ -56,15 +56,15 @@ function AlertStack({
                         {/* Background Cards for Stack Effect */}
                         {alerts.length > 1 && (
                             <>
-                                <div className="absolute top-2 left-2 w-full h-full bg-slate-800/50 border border-slate-700 rounded-xl transform scale-[0.96] translate-y-1 -z-10" />
+                                <div className="absolute top-2 left-2 w-full h-full bg-white/5 border border-white/10 rounded-xl transform scale-[0.96] translate-y-1 -z-10" />
                                 {alerts.length > 2 && (
-                                    <div className="absolute top-4 left-4 w-full h-full bg-slate-800/30 border border-slate-700/50 rounded-xl transform scale-[0.92] translate-y-2 -z-20" />
+                                    <div className="absolute top-4 left-4 w-full h-full bg-white/5 border border-white/10 rounded-xl transform scale-[0.92] translate-y-2 -z-20" />
                                 )}
                             </>
                         )}
 
                         {/* Top Card */}
-                        <div className={`flex items-start gap-3 p-4 rounded-xl border backdrop-blur-md shadow-2xl ${colorClass}`}>
+                        <div className={`flex items-start gap-3 p-4 rounded-xl border glass-prominent ${colorClass}`}>
                             <div className="flex-shrink-0 mt-0.5">{icon}</div>
                             <div className="flex-1 min-w-0">
                                 <div className="flex justify-between items-start">

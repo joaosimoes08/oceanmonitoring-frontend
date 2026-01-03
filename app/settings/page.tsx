@@ -1,11 +1,11 @@
 "use client";
 
 import {
-    Tabs,
-    TabsContent,
-    TabsList,
-    TabsTrigger,
-} from "@/components/ui/tabs";
+    LiquidTabs,
+    LiquidTabsContent,
+    LiquidTabsList,
+    LiquidTabsTrigger,
+} from "@/components/ui/liquid-tabs";
 import { UserManagementTab } from "@/components/settings/UserManagementTab";
 import { BuoyManagementTab } from "@/components/settings/BuoyManagementTab";
 import { SystemLogsTab } from "@/components/settings/SystemLogsTab";
@@ -23,41 +23,41 @@ export default function SettingsPage() {
                 </div>
             </div>
 
-            <Tabs defaultValue="users" className="w-full">
-                <TabsList className="flex w-full overflow-x-auto bg-slate-900/50 border border-white/10 scrollbar-hide">
-                    <TabsTrigger value="users" className="flex-1 min-w-[120px] text-slate-400 hover:text-white data-[state=active]:bg-cyan-500 data-[state=active]:text-white transition-colors">
+            <LiquidTabs defaultValue="users" className="w-full">
+                <LiquidTabsList className="flex w-full overflow-x-auto glass-regular rounded-xl p-1 scrollbar-hide">
+                    <LiquidTabsTrigger value="users">
                         <Users className="w-4 h-4 mr-2" />
                         User Roles
-                    </TabsTrigger>
-                    <TabsTrigger value="buoys" className="flex-1 min-w-[120px] text-slate-400 hover:text-white data-[state=active]:bg-cyan-500 data-[state=active]:text-white transition-colors">
+                    </LiquidTabsTrigger>
+                    <LiquidTabsTrigger value="buoys">
                         <Anchor className="w-4 h-4 mr-2" />
                         Buoys
-                    </TabsTrigger>
-                    <TabsTrigger value="logs" className="flex-1 min-w-[120px] text-slate-400 hover:text-white data-[state=active]:bg-cyan-500 data-[state=active]:text-white transition-colors">
+                    </LiquidTabsTrigger>
+                    <LiquidTabsTrigger value="logs">
                         <FileText className="w-4 h-4 mr-2" />
                         System Logs
-                    </TabsTrigger>
-                    <TabsTrigger value="export" className="flex-1 min-w-[120px] text-slate-400 hover:text-white data-[state=active]:bg-cyan-500 data-[state=active]:text-white transition-colors">
+                    </LiquidTabsTrigger>
+                    <LiquidTabsTrigger value="export">
                         <Database className="w-4 h-4 mr-2" />
                         Export Content
-                    </TabsTrigger>
-                </TabsList>
+                    </LiquidTabsTrigger>
+                </LiquidTabsList>
 
                 <div className="mt-6">
-                    <TabsContent value="users" className="m-0 focus-visible:outline-none">
+                    <LiquidTabsContent value="users">
                         <UserManagementTab />
-                    </TabsContent>
-                    <TabsContent value="buoys" className="m-0 focus-visible:outline-none">
+                    </LiquidTabsContent>
+                    <LiquidTabsContent value="buoys">
                         <BuoyManagementTab />
-                    </TabsContent>
-                    <TabsContent value="logs" className="m-0 focus-visible:outline-none">
+                    </LiquidTabsContent>
+                    <LiquidTabsContent value="logs">
                         <SystemLogsTab />
-                    </TabsContent>
-                    <TabsContent value="export" className="m-0 focus-visible:outline-none">
+                    </LiquidTabsContent>
+                    <LiquidTabsContent value="export">
                         <ExportContentTab />
-                    </TabsContent>
+                    </LiquidTabsContent>
                 </div>
-            </Tabs>
+            </LiquidTabs>
         </div>
     );
 }

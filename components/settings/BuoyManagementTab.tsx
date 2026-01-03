@@ -261,14 +261,14 @@ export function BuoyManagementTab() {
 
     if (error) {
         return (
-            <GlassCard className="p-4 md:p-6 bg-slate-900/50 flex items-center justify-center min-h-[400px]">
+            <GlassCard className="p-4 md:p-6 glass-regular flex items-center justify-center min-h-[400px]">
                 <div className="text-red-400">{error}</div>
             </GlassCard>
         );
     }
 
     return (
-        <GlassCard className="p-4 md:p-6 bg-slate-900/50">
+        <GlassCard className="p-4 md:p-6 glass-regular">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                 <div>
                     <h2 className="text-xl font-bold text-white">Buoy Fleet Management</h2>
@@ -281,7 +281,7 @@ export function BuoyManagementTab() {
                             <Plus className="w-4 h-4" /> Add Unit
                         </Button>
                     </DialogTrigger>
-                    <DialogContent className="bg-slate-900 border-slate-800 text-white sm:max-w-[500px]">
+                    <DialogContent className="sm:max-w-[500px]">
                         <DialogHeader>
                             <DialogTitle>Add New Unit</DialogTitle>
                             <DialogDescription className="text-slate-400">
@@ -297,7 +297,7 @@ export function BuoyManagementTab() {
                                     value={newBuoy.name}
                                     onChange={(e) => setNewBuoy({ ...newBuoy, name: e.target.value })}
                                     placeholder="Unit-XX"
-                                    className="col-span-3 bg-slate-950 border-slate-800 text-white"
+                                    className="glass-clear border-white/10 text-white placeholder:text-slate-500/50"
                                 />
                             </div>
 
@@ -309,7 +309,7 @@ export function BuoyManagementTab() {
                                     value={newBuoy.description}
                                     onChange={(e) => setNewBuoy({ ...newBuoy, description: e.target.value })}
                                     placeholder="Optional description"
-                                    className="col-span-3 bg-slate-950 border-slate-800 text-white"
+                                    className="glass-clear border-white/10 text-white placeholder:text-slate-500/50"
                                 />
                             </div>
 
@@ -322,7 +322,7 @@ export function BuoyManagementTab() {
                                     value={newBuoy.ref_latitude}
                                     onChange={(e) => setNewBuoy({ ...newBuoy, ref_latitude: e.target.value })}
                                     placeholder="38.71"
-                                    className="col-span-3 bg-slate-950 border-slate-800 text-white"
+                                    className="glass-clear border-white/10 text-white placeholder:text-slate-500/50"
                                 />
                             </div>
 
@@ -335,7 +335,7 @@ export function BuoyManagementTab() {
                                     value={newBuoy.ref_longitude}
                                     onChange={(e) => setNewBuoy({ ...newBuoy, ref_longitude: e.target.value })}
                                     placeholder="-9.14"
-                                    className="col-span-3 bg-slate-950 border-slate-800 text-white"
+                                    className="glass-clear border-white/10 text-white placeholder:text-slate-500/50"
                                 />
                             </div>
 
@@ -348,7 +348,7 @@ export function BuoyManagementTab() {
                                     value={newBuoy.max_drift}
                                     onChange={(e) => setNewBuoy({ ...newBuoy, max_drift: e.target.value })}
                                     placeholder="50"
-                                    className="col-span-3 bg-slate-950 border-slate-800 text-white"
+                                    className="glass-clear border-white/10 text-white placeholder:text-slate-500/50"
                                 />
                             </div>
 
@@ -360,7 +360,7 @@ export function BuoyManagementTab() {
                                     value={newBuoy.status}
                                     onChange={(e) => setNewBuoy({ ...newBuoy, status: e.target.value })}
                                     placeholder="active"
-                                    className="col-span-3 bg-slate-950 border-slate-800 text-white"
+                                    className="glass-clear border-white/10 text-white placeholder:text-slate-500/50"
                                 />
                             </div>
 
@@ -477,7 +477,7 @@ export function BuoyManagementTab() {
                                     type="number"
                                     value={editingBuoy.ref_latitude}
                                     onChange={(e) => setEditingBuoy({ ...editingBuoy, ref_latitude: parseFloat(e.target.value) })}
-                                    className="col-span-3 bg-slate-950 border-slate-800 text-white"
+                                    className="glass-clear border-white/10 text-white placeholder:text-slate-500/50"
                                 />
                             </div>
                             <div className="grid grid-cols-4 items-center gap-4">
@@ -489,7 +489,7 @@ export function BuoyManagementTab() {
                                     type="number"
                                     value={editingBuoy.ref_longitude}
                                     onChange={(e) => setEditingBuoy({ ...editingBuoy, ref_longitude: parseFloat(e.target.value) })}
-                                    className="col-span-3 bg-slate-950 border-slate-800 text-white"
+                                    className="glass-clear border-white/10 text-white placeholder:text-slate-500/50"
                                 />
                             </div>
 
@@ -502,7 +502,7 @@ export function BuoyManagementTab() {
                                     value={editingBuoy.description || ""}
                                     onChange={(e) => setEditingBuoy({ ...editingBuoy, description: e.target.value })}
                                     placeholder="Brief description"
-                                    className="col-span-3 bg-slate-950 border-slate-800 text-white"
+                                    className="glass-clear border-white/10 text-white placeholder:text-slate-500/50"
                                 />
                             </div>
 
@@ -554,12 +554,12 @@ export function BuoyManagementTab() {
                                 value={firmwareVersion}
                                 onChange={(e) => setFirmwareVersion(e.target.value)}
                                 placeholder="e.g., 1.0.2"
-                                className="bg-slate-950 border-slate-800 text-white"
+                                className="glass-clear border-white/10 text-white placeholder:text-slate-500/50"
                             />
                         </div>
 
                         {/* File Upload Area */}
-                        <div className="border border-amber-500/20 bg-amber-500/5 p-4 rounded-lg">
+                        <div className="glass-clear p-4 rounded-xl">
                             <h4 className="flex items-center gap-2 text-amber-400 text-sm font-semibold mb-3">
                                 <FileCode className="w-4 h-4" /> Firmware File (.bin)
                             </h4>

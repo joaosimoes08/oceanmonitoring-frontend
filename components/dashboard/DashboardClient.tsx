@@ -160,7 +160,7 @@ export function DashboardClient({ units, unitWindSpeeds = {}, unitTideData = {} 
                 </aside>
 
                 {/* RIGHT STAGE (3D Scene): Fills 2 columns */}
-                <main className="lg:col-span-2 relative bg-slate-950 rounded-2xl overflow-hidden border border-white/5 flex flex-col">
+                <main className="lg:col-span-2 relative glass-regular rounded-2xl overflow-hidden flex flex-col">
 
                     {/* 3D Scene Layer - Relative on mobile (stacks), Absolute on Desktop (background) */}
                     <div className="relative h-[350px] w-full lg:absolute lg:inset-0 lg:h-full bg-slate-900">

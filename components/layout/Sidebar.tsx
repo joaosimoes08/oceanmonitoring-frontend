@@ -84,7 +84,7 @@ export default function Sidebar() {
       {/* --- DESKTOP SIDEBAR --- */}
       <motion.aside
         className={cn(
-          "hidden md:flex flex-col h-screen fixed left-0 top-0 z-40 bg-slate-950 border-r border-slate-800 text-slate-100 shadow-xl overflow-hidden"
+          "hidden md:flex flex-col h-screen fixed left-0 top-0 z-40 glass-regular border-r border-white/10 text-slate-100 overflow-hidden"
         )}
         initial="collapsed"
         animate={isHovered ? "expanded" : "collapsed"}
@@ -209,7 +209,7 @@ export default function Sidebar() {
       </motion.aside>
 
       {/* --- MOBILE HEADER / TRIGGER --- */}
-      <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-slate-950 border-b border-slate-800 flex items-center justify-between px-4 z-50">
+      <div className="md:hidden fixed top-0 left-0 right-0 h-16 glass-regular border-b border-slate-800 flex items-center justify-between px-4 z-50">
         <span className="font-bold text-cyan-400">Ocean IoT</span>
         <Sheet>
           <SheetTrigger asChild>
@@ -217,7 +217,7 @@ export default function Sidebar() {
               <Menu />
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="bg-slate-950 border-slate-800 text-white w-[300px]">
+          <SheetContent side="left" className="glass-prominent text-white w-[300px]">
             <div className="mt-8 flex flex-col gap-2">
               {menuItems.map((item) => (
                 <Link key={item.href} href={item.href} className="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-800 text-slate-300">

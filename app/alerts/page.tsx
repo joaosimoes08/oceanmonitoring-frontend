@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { LiquidTabs, LiquidTabsContent, LiquidTabsList, LiquidTabsTrigger } from "@/components/ui/liquid-tabs";
 import { Bell, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 import TriggeredAlertsTable, { Alert } from "@/components/alerts/TriggeredAlertsTable";
@@ -19,30 +19,30 @@ export default function AlertsPage() {
                 </div>
             </div>
 
-            <Tabs defaultValue="triggered" className="w-full space-y-6">
+            <LiquidTabs defaultValue="triggered" className="w-full space-y-6">
                 <div className="flex overflow-x-auto pb-2 md:pb-0 scrollbar-hide">
-                    <TabsList className="bg-slate-900/50 border border-slate-800 p-1">
-                        <TabsTrigger value="triggered" className="data-[state=active]:bg-cyan-950 data-[state=active]:text-cyan-400 text-slate-400">
+                    <LiquidTabsList className="glass-regular p-1">
+                        <LiquidTabsTrigger value="triggered">
                             <Bell className="w-4 h-4 mr-2" />
                             Triggered Alerts
-                        </TabsTrigger>
-                        <TabsTrigger value="configuration" className="data-[state=active]:bg-cyan-950 data-[state=active]:text-cyan-400 text-slate-400">
+                        </LiquidTabsTrigger>
+                        <LiquidTabsTrigger value="configuration">
                             <Settings2 className="w-4 h-4 mr-2" />
                             Configuration
-                        </TabsTrigger>
-                    </TabsList>
+                        </LiquidTabsTrigger>
+                    </LiquidTabsList>
                 </div>
 
-                <TabsContent value="triggered" className="space-y-4 outline-none">
+                <LiquidTabsContent value="triggered" className="space-y-4 outline-none">
                     <div className="grid gap-4">
                         <TriggeredAlertsTable />
                     </div>
-                </TabsContent>
+                </LiquidTabsContent>
 
-                <TabsContent value="configuration" className="space-y-4 outline-none">
+                <LiquidTabsContent value="configuration" className="space-y-4 outline-none">
                     <AlertsConfiguration />
-                </TabsContent>
-            </Tabs>
+                </LiquidTabsContent>
+            </LiquidTabs>
         </div>
     );
 }

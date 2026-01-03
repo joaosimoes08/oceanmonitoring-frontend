@@ -161,7 +161,7 @@ export default function TriggeredAlertsTable() {
     return (
         <div className="space-y-4">
             {/* Actions Bar */}
-            <div className="bg-slate-900/50 border border-slate-800 rounded-xl overflow-hidden backdrop-blur-sm">
+            <div className="glass-regular rounded-xl overflow-hidden">
                 <div className="p-4 border-b border-slate-800 flex justify-between items-center">
                     <h3 className="font-semibold text-white flex items-center gap-2">
                         <Bell className="w-5 h-5 text-cyan-400" />
@@ -179,7 +179,7 @@ export default function TriggeredAlertsTable() {
                                     Columns
                                 </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="bg-slate-900 border-slate-800 text-slate-200">
+                            <DropdownMenuContent align="end">
                                 <DropdownMenuLabel>Toggle Columns</DropdownMenuLabel>
                                 <DropdownMenuSeparator className="bg-slate-800" />
                                 <DropdownMenuCheckboxItem
@@ -207,7 +207,7 @@ export default function TriggeredAlertsTable() {
 
                 <div className="overflow-x-auto min-h-[300px]">
                     <Table>
-                        <TableHeader className="bg-slate-950/50">
+                        <TableHeader className="glass-clear">
                             <TableRow className="border-slate-800 hover:bg-transparent">
                                 {visibleColumns.severity && <TableHead className="text-slate-400 w-[50px]">Sev</TableHead>}
                                 {visibleColumns.message && <TableHead className="text-slate-400">Message</TableHead>}

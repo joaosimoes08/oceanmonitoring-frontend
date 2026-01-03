@@ -218,7 +218,7 @@ export default function AlertsConfiguration() {
                                 Columns
                             </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="bg-slate-900 border-slate-800 text-slate-200">
+                        <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Toggle Columns</DropdownMenuLabel>
                             <DropdownMenuSeparator className="bg-slate-800" />
                             <DropdownMenuCheckboxItem
@@ -250,7 +250,7 @@ export default function AlertsConfiguration() {
             </div>
 
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogContent className="bg-slate-900 border-slate-800 text-white sm:max-w-[500px]">
+                <DialogContent className="sm:max-w-[500px]">
                     <DialogHeader>
                         <DialogTitle>{editingRule ? "Edit Alert Rule" : "Create New Alert Rule"}</DialogTitle>
                         <DialogDescription className="text-slate-400">
@@ -263,7 +263,7 @@ export default function AlertsConfiguration() {
                             <Input
                                 value={formData.name}
                                 onChange={e => setFormData({ ...formData, name: e.target.value })}
-                                className="col-span-3 bg-slate-950 border-slate-700"
+                                className="glass-clear border-white/10 text-white placeholder:text-slate-500/50"
                                 placeholder="e.g. Low Battery"
                             />
                         </div>
@@ -288,10 +288,10 @@ export default function AlertsConfiguration() {
                                     setFormData({ ...formData, target: v, thresholdUnit: unit });
                                 }}
                             >
-                                <SelectTrigger className="col-span-3 bg-slate-950 border-slate-700">
+                                <SelectTrigger className="col-span-3 glass-clear border-white/10 text-white">
                                     <SelectValue placeholder="Select target variable" />
                                 </SelectTrigger>
-                                <SelectContent className="bg-slate-900 border-slate-800 text-white">
+                                <SelectContent className="glass-regular border-white/10 text-white">
                                     <SelectItem value="Battery Level">Battery Level</SelectItem>
                                     <SelectItem value="Wave Height">Wave Height</SelectItem>
                                     <SelectItem value="Wave Period">Wave Period</SelectItem>
@@ -310,7 +310,7 @@ export default function AlertsConfiguration() {
                                 <Input
                                     value={formData.thresholdValue}
                                     onChange={e => setFormData({ ...formData, thresholdValue: e.target.value })}
-                                    className="bg-slate-950 border-slate-700 flex-1"
+                                    className="glass-clear border-white/10 text-white placeholder:text-slate-500/50 flex-1"
                                     placeholder="Value"
                                     type="number"
                                 />
@@ -318,10 +318,10 @@ export default function AlertsConfiguration() {
                                     value={formData.thresholdUnit}
                                     onValueChange={(v) => setFormData({ ...formData, thresholdUnit: v })}
                                 >
-                                    <SelectTrigger className="bg-slate-950 border-slate-700 w-[100px]">
+                                    <SelectTrigger className="glass-clear border-white/10 text-white w-[100px]">
                                         <SelectValue placeholder="Unit" />
                                     </SelectTrigger>
-                                    <SelectContent className="bg-slate-900 border-slate-800 text-white">
+                                    <SelectContent className="glass-regular border-white/10 text-white">
                                         <SelectItem value="%">%</SelectItem>
                                         <SelectItem value="m">m</SelectItem>
                                         <SelectItem value="s">s</SelectItem>
@@ -340,7 +340,7 @@ export default function AlertsConfiguration() {
                             <Input
                                 value={formData.category}
                                 onChange={e => setFormData({ ...formData, category: e.target.value })}
-                                className="col-span-3 bg-slate-950 border-slate-700"
+                                className="glass-clear border-white/10 text-white placeholder:text-slate-500/50"
                                 placeholder="e.g. Power"
                             />
                         </div>
@@ -350,10 +350,10 @@ export default function AlertsConfiguration() {
                                 value={formData.severity}
                                 onValueChange={(v) => setFormData({ ...formData, severity: v as SeverityLevel })}
                             >
-                                <SelectTrigger className="col-span-3 bg-slate-950 border-slate-700">
+                                <SelectTrigger className="col-span-3 glass-clear border-white/10 text-white placeholder:text-slate-500/50">
                                     <SelectValue />
                                 </SelectTrigger>
-                                <SelectContent className="bg-slate-900 border-slate-800 text-white">
+                                <SelectContent className="glass-regular border-white/10 text-white">
                                     <SelectItem value="info">Info</SelectItem>
                                     <SelectItem value="warning">Warning</SelectItem>
                                     <SelectItem value="critical">Critical</SelectItem>
@@ -368,9 +368,9 @@ export default function AlertsConfiguration() {
                 </DialogContent>
             </Dialog>
 
-            <div className="bg-slate-900/50 border border-slate-800 rounded-xl overflow-hidden backdrop-blur-sm">
+            <div className="glass-regular rounded-xl overflow-hidden">
                 <Table>
-                    <TableHeader className="bg-slate-950/50">
+                    <TableHeader className="glass-clear">
                         <TableRow className="border-slate-800 hover:bg-transparent">
                             <TableHead className="text-slate-400">Name</TableHead>
                             {visibleColumns.target && <TableHead className="text-slate-400">Target</TableHead>}

@@ -16,7 +16,7 @@ export function EnergyBar({
   data = { height: "2.5", tide: "1.2", period: 10, power: 450 }
 }: EnergyBarProps) {
   return (
-    <GlassCard className="flex flex-col sm:flex-row items-center justify-between py-2 px-3 sm:py-3 sm:px-6 bg-slate-900/90 border border-white/10 h-full rounded-xl backdrop-blur-md gap-2 sm:gap-0 max-w-full">
+    <GlassCard className="flex flex-col sm:flex-row items-center justify-between py-2 px-3 sm:py-3 sm:px-6 h-full gap-2 sm:gap-0 max-w-full">
 
       {/* Left Section: Wave Unit Status */}
       <div className="flex items-center gap-2 sm:gap-8 flex-1 w-full sm:w-auto justify-between sm:justify-start">

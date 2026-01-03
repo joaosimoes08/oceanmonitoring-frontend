@@ -70,10 +70,10 @@ export default async function FleetPage() {
                 </div>
             </div>
 
-            <div className="relative w-full flex-1 overflow-hidden rounded-3xl border border-white/5 bg-slate-950 flex flex-col md:block">
+            <div className="relative w-full flex-1 overflow-hidden rounded-3xl glass-regular flex flex-col md:block">
 
                 {/* Map Container - Top on mobile (50vh), Full background on desktop */}
-                <div className="relative w-full h-[50vh] md:absolute md:top-0 md:bottom-0 md:right-0 md:left-[150px] md:h-full z-0 order-1 md:order-none">
+                <div className="relative w-full h-[50vh] md:absolute md:top-0 md:bottom-0 md:right-0 md:left-0 md:h-full z-0 order-1 md:order-none">
                     <CustomFleetMap buoys={buoys} />
                 </div>
 

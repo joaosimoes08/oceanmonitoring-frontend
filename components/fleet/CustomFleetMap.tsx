@@ -262,7 +262,7 @@ export default function CustomFleetMap({ buoys, onBuoySelect }: CustomFleetMapPr
                                 <X className="w-4 h-4" />
                             </button>
 
-                            <GlassCard className="p-4 bg-slate-900/90 border-white/10 w-[300px] backdrop-blur-xl shadow-2xl">
+                            <GlassCard className="p-4 glass-prominent w-[300px]">
                                 <div className="flex justify-between items-start mb-3">
                                     <div>
                                         <h3 className="text-lg font-bold text-white">{selectedBuoy.name}</h3>
@@ -330,7 +330,7 @@ export default function CustomFleetMap({ buoys, onBuoySelect }: CustomFleetMapPr
 
             {/* Upload Dialog */}
             <Dialog open={isUploadOpen} onOpenChange={setIsUploadOpen}>
-                <DialogContent className="bg-slate-900 border-slate-800 text-white sm:max-w-[425px]">
+                <DialogContent className="glass-prominent text-white sm:max-w-[425px]">
                     <DialogHeader>
                         <DialogTitle>Update Firmware: {selectedBuoy?.name}</DialogTitle>
                         <DialogDescription className="text-slate-400">
@@ -347,12 +347,12 @@ export default function CustomFleetMap({ buoys, onBuoySelect }: CustomFleetMapPr
                                 value={firmwareVersion}
                                 onChange={(e) => setFirmwareVersion(e.target.value)}
                                 placeholder="e.g., 2.2.0"
-                                className="bg-slate-950 border-slate-800 text-white"
+                                className="glass-clear border-white/10 text-white placeholder:text-slate-500/50"
                             />
                         </div>
 
                         {/* File Upload Area */}
-                        <div className="border border-cyan-500/20 bg-cyan-500/5 p-4 rounded-lg">
+                        <div className="glass-clear p-4 rounded-xl">
                             <h4 className="flex items-center gap-2 text-cyan-400 text-sm font-semibold mb-3">
                                 <FileCode className="w-4 h-4" /> Firmware File (.bin)
                             </h4>
