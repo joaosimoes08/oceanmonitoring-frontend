@@ -1,8 +1,8 @@
 "use server";
 
 export async function updateUserRole(userId: string, newRole: string) {
-    const backendUrl = process.env.BACKEND_API_URL || "http://localhost:3001/api/v1";
-    const bearerToken = process.env.API_BEARER_TOKEN || "meow";
+    const backendUrl = process.env.BACKEND_API_URL;
+    const bearerToken = process.env.API_BEARER_TOKEN;
 
     try {
         const response = await fetch(`${backendUrl}/users`, {

@@ -14,8 +14,8 @@ interface BuoyInput {
 }
 
 export async function createBuoy(buoy: BuoyInput) {
-    const backendUrl = process.env.BACKEND_API_URL || "http://localhost:3001/api/v1";
-    const bearerToken = process.env.API_BEARER_TOKEN || "meow";
+    const backendUrl = process.env.BACKEND_API_URL;
+    const bearerToken = process.env.API_BEARER_TOKEN;
 
     try {
         const response = await fetch(`${backendUrl}/buoys`, {

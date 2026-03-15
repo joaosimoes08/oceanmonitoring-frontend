@@ -3,8 +3,8 @@
 import { logAction } from "./logAction";
 
 export async function uploadFirmware(formData: FormData) {
-    const backendUrl = process.env.BACKEND_API_URL || "http://localhost:3001/api/v1";
-    const bearerToken = process.env.API_BEARER_TOKEN || "meow";
+    const backendUrl = process.env.BACKEND_API_URL;
+    const bearerToken = process.env.API_BEARER_TOKEN;
 
     try {
         const file = formData.get("file") as File;

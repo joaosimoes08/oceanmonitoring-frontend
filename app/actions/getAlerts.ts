@@ -27,8 +27,8 @@ interface AlertDTO {
     created_at?: string;
 }
 
-const BACKEND_URL = process.env.BACKEND_API_URL || "http://localhost:3001/api/v1";
-const BEARER_TOKEN = process.env.API_BEARER_TOKEN || "meow";
+const BACKEND_URL = process.env.BACKEND_API_URL;
+const BEARER_TOKEN = process.env.API_BEARER_TOKEN;
 
 function getHeaders() {
     return {
