@@ -15,6 +15,7 @@ export const metadata: Metadata = {
 import { getAlerts } from "@/app/actions/getAlerts";
 import { GlobalAlerts } from "@/components/layout/GlobalAlerts";
 import { AlertChecker } from "@/components/alerts/AlertChecker";
+import { Suspense } from "react";
 
 export default async function RootLayout({
   children,
@@ -34,7 +35,9 @@ export default async function RootLayout({
           "bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-black"
         )}
       >
-        <Sidebar />
+        <Suspense fallback={null}>
+          <Sidebar />
+        </Suspense>
         <GlobalAlerts alerts={alerts} />
         <AlertChecker />
 

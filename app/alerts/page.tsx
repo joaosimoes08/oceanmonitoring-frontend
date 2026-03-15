@@ -1,6 +1,5 @@
 "use client";
 
-export const dynamic = 'force-dynamic';
 
 import { useEffect, useState } from "react";
 import { LiquidTabs, LiquidTabsContent, LiquidTabsList, LiquidTabsTrigger } from "@/components/ui/liquid-tabs";

@@ -7,6 +7,7 @@ import {
     AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
     LineChart, Line
 } from 'recharts';
+import { Suspense } from "react";
 
 // Mock Data - PZT typically has spikier generation
 const dailyGenerationData = [
@@ -27,6 +28,14 @@ const voltageData = [
 ];
 
 export default function PiezoelectricPage() {
+    return (
+        <Suspense fallback={<div className="min-h-screen bg-slate-950 p-6 flex justify-center items-center"><div className="w-8 h-8 rounded-full border-4 border-purple-500 border-t-transparent animate-spin"></div></div>}>
+            <PiezoelectricContent />
+        </Suspense>
+    );
+}
+
+function PiezoelectricContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const unitParam = searchParams.get("unit") || "Unit 01";

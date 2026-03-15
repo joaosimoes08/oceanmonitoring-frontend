@@ -7,6 +7,7 @@ import {
     AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
     LineChart, Line, BarChart, Bar, Cell
 } from 'recharts';
+import { Suspense } from "react";
 
 // Mock Data
 const dailyGenerationData = [
@@ -26,6 +27,14 @@ const voltageData = [
 ];
 
 export default function ElectromagneticPage() {
+    return (
+        <Suspense fallback={<div className="min-h-screen bg-slate-950 p-6 flex justify-center items-center"><div className="w-8 h-8 rounded-full border-4 border-cyan-500 border-t-transparent animate-spin"></div></div>}>
+            <ElectromagneticContent />
+        </Suspense>
+    );
+}
+
+function ElectromagneticContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const unitParam = searchParams.get("unit") || "Unit 01";

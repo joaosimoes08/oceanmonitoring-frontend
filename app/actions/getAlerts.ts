@@ -39,6 +39,11 @@ function getHeaders() {
 
 export async function getAlerts() {
     try {
+        if (!BACKEND_URL) {
+            console.warn("BACKEND_API_URL is undefined. Skipping alert fetch.");
+            return { success: true, data: [] };
+        }
+
         const response = await fetch(`${BACKEND_URL}/alerts`, {
             headers: getHeaders(),
             cache: "no-store",

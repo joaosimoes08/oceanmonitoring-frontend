@@ -9,9 +9,9 @@ import { GlassCard } from "@/components/ui/glass-card";
 import { toast } from "sonner";
 import Image from "next/image";
 import { logAction } from "@/app/actions/logAction";
+import { Suspense } from "react";
 
-
-export default function LoginPage() {
+function LoginContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const supabase = createClient();
@@ -97,5 +97,13 @@ export default function LoginPage() {
                 </div>
             </GlassCard>
         </div>
+    );
+}
+
+export default function LoginPage() {
+    return (
+        <Suspense fallback={<div className="min-h-screen bg-slate-950 flex items-center justify-center"><div className="w-8 h-8 rounded-full border-4 border-cyan-500 border-t-transparent animate-spin"></div></div>}>
+            <LoginContent />
+        </Suspense>
     );
 }

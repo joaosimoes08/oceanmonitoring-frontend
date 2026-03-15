@@ -1,3 +1,10 @@
+export const dynamic = "force-dynamic";
+
 export default function NotFound() {
-    return <h1>Page not found</h1>;
+    return (
+        <div>
+            <h1>404</h1>
+            <p>Página não encontrada</p>
+        </div>
+    );
 }
