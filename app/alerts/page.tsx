@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { LiquidTabs, LiquidTabsContent, LiquidTabsList, LiquidTabsTrigger } from "@/components/ui/liquid-tabs";
 import { Bell, Settings2 } from "lucide-react";
 import { toast } from "sonner";
-import TriggeredAlertsTable, { Alert } from "@/components/alerts/TriggeredAlertsTable";
+import TriggeredAlertsTable from "@/components/alerts/TriggeredAlertsTable";
 import AlertsConfiguration from "@/components/alerts/AlertsConfiguration";
 
 export default function AlertsPage() {
