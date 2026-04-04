@@ -18,8 +18,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { createClient } from "@/lib/supabase/client";
-import { User } from "@supabase/supabase-js";
+import { useUser, useAuth } from "@clerk/nextjs";
 import { toast } from "sonner";
 
 // Definição dos Menus
@@ -34,25 +33,18 @@ const menuItems = [
 
 export default function Sidebar() {
   const [isHovered, setIsHovered] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
+  const { user } = useUser();
+  const { signOut } = useAuth();
+  
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
-  const supabase = createClient();
 
   // Variantes para animação do Framer Motion
   const sidebarVariants = {
     collapsed: { width: "80px" },
     expanded: { width: "280px" },
   };
-
-  useEffect(() => {
-    const getUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      setUser(user);
-    };
-    getUser();
-  }, [supabase.auth]);
 
   useEffect(() => {
     if (searchParams.get("welcome") === "true") {
@@ -72,9 +64,8 @@ export default function Sidebar() {
   }, [searchParams, router, pathname]);
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut();
+    await signOut();
     router.push('/login');
-    router.refresh();
   };
 
   if (pathname === "/login") return null;
@@ -157,10 +148,10 @@ export default function Sidebar() {
         {/* Footer User Profile (Opcional) */}
         <div className="p-4 border-t border-slate-800/50">
           <div className="flex items-center gap-4 overflow-hidden">
-            {user?.user_metadata?.avatar_url ? (
+            {user?.imageUrl ? (
               <div className="min-w-[40px] h-10 rounded-full border border-white/10 overflow-hidden relative">
                 <Image
-                  src={user.user_metadata.avatar_url}
+                  src={user.imageUrl}
                   alt="User Avatar"
                   fill
                   className="object-cover"
@@ -168,7 +159,7 @@ export default function Sidebar() {
               </div>
             ) : (
               <div className="min-w-[40px] h-10 rounded-full bg-gradient-to-tr from-cyan-600 to-blue-600 border border-white/10 flex items-center justify-center font-bold text-white uppercase">
-                {user?.email?.[0] || "U"}
+                {user?.primaryEmailAddress?.emailAddress?.[0] || "U"}
               </div>
             )}
 
@@ -182,10 +173,10 @@ export default function Sidebar() {
               transition={{ duration: 0.2 }}
             >
               <span className="text-sm font-bold text-white whitespace-nowrap overflow-hidden text-ellipsis max-w-[140px]">
-                {user?.user_metadata?.full_name || user?.email?.split("@")[0] || "User"}
+                {user?.fullName || user?.primaryEmailAddress?.emailAddress?.split("@")[0] || "User"}
               </span>
-              <span className="text-xs text-slate-400 whitespace-nowrap overflow-hidden text-ellipsis max-w-[140px]" title={user?.email}>
-                {user?.email || "Loading..."}
+              <span className="text-xs text-slate-400 whitespace-nowrap overflow-hidden text-ellipsis max-w-[140px]" title={user?.primaryEmailAddress?.emailAddress}>
+                {user?.primaryEmailAddress?.emailAddress || "Loading..."}
               </span>
             </motion.div>
 
@@ -230,10 +221,10 @@ export default function Sidebar() {
             {/* Mobile Footer User Profile */}
             <div className="absolute bottom-4 left-4 right-4 p-4 border-t border-slate-800/50 bg-slate-900/50 rounded-xl">
               <div className="flex items-center gap-3 overflow-hidden">
-                {user?.user_metadata?.avatar_url ? (
+                {user?.imageUrl ? (
                   <div className="min-w-[40px] h-10 rounded-full border border-white/10 overflow-hidden relative">
                     <Image
-                      src={user.user_metadata.avatar_url}
+                      src={user.imageUrl}
                       alt="User Avatar"
                       fill
                       className="object-cover"
@@ -241,16 +232,16 @@ export default function Sidebar() {
                   </div>
                 ) : (
                   <div className="min-w-[40px] h-10 rounded-full bg-gradient-to-tr from-cyan-600 to-blue-600 border border-white/10 flex items-center justify-center font-bold text-white uppercase">
-                    {user?.email?.[0] || "U"}
+                    {user?.primaryEmailAddress?.emailAddress?.[0] || "U"}
                   </div>
                 )}
 
                 <div className="flex flex-col flex-1 overflow-hidden">
                   <span className="text-sm font-bold text-white whitespace-nowrap overflow-hidden text-ellipsis">
-                    {user?.user_metadata?.full_name || user?.email?.split("@")[0] || "User"}
+                    {user?.fullName || user?.primaryEmailAddress?.emailAddress?.split("@")[0] || "User"}
                   </span>
-                  <span className="text-xs text-slate-400 whitespace-nowrap overflow-hidden text-ellipsis" title={user?.email}>
-                    {user?.email || "Loading..."}
+                  <span className="text-xs text-slate-400 whitespace-nowrap overflow-hidden text-ellipsis" title={user?.primaryEmailAddress?.emailAddress}>
+                    {user?.primaryEmailAddress?.emailAddress || "Loading..."}
                   </span>
                 </div>
 

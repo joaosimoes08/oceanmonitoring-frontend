@@ -12,6 +12,8 @@ export const metadata: Metadata = {
   description: "Monitorização de energia das ondas",
 };
 
+import { ClerkProvider } from '@clerk/nextjs'
+
 import { getAlerts } from "@/app/actions/getAlerts";
 import { GlobalAlerts } from "@/components/layout/GlobalAlerts";
 import { AlertChecker } from "@/components/alerts/AlertChecker";
@@ -26,8 +28,9 @@ export default async function RootLayout({
   const alerts = alertsResult.success && Array.isArray(alertsResult.data) ? alertsResult.data : [];
 
   return (
-    <html lang="pt">
-      <body
+    <ClerkProvider>
+      <html lang="pt">
+        <body
         className={cn(
           inter.className,
           // MUDANÇA AQUI: Gradiente de Fundo "Deep Ocean"
@@ -47,8 +50,9 @@ export default async function RootLayout({
             {children}
           </main>
         </div>
-        <Toaster position="top-right" />
-      </body>
-    </html>
+          <Toaster position="top-right" />
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }

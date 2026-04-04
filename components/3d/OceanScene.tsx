@@ -1,9 +1,40 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, Component, ErrorInfo, ReactNode } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, PerspectiveCamera, Environment } from "@react-three/drei";
 import * as THREE from "three";
+
+class CanvasErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
+  constructor(props: { children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(_: Error) {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    console.warn("WebGL Canvas Error:", error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+       return (
+        <div className="w-full h-full flex flex-col items-center justify-center bg-slate-900/50 text-slate-400 rounded-xl border border-white/5 shadow-inner">
+          <svg className="w-10 h-10 mb-3 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <span className="text-sm font-medium">3D Viewer Unavailable</span>
+          <span className="text-xs mt-1 text-slate-500 max-w-[200px] text-center">Hardware acceleration is disabled or unsupported.</span>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 
 const vertexShader = `
     uniform float uTime;
@@ -128,24 +159,26 @@ function NeonWater({ waveHeight = 1.0 }: { waveHeight?: number }) {
 export function OceanScene({ waveHeight = 1.0, className = "" }: { waveHeight?: number, className?: string }) {
     return (
         <div className={`w-full h-full relative ${className}`}>
-            <Canvas dpr={[1, 2]}> {/* High DPI for sharpness */}
-                <PerspectiveCamera makeDefault position={[0, 8, 12]} fov={50} />
-                <OrbitControls
-                    enableZoom={false}
-                    enablePan={false}
-                    minPolarAngle={Math.PI / 4}
-                    maxPolarAngle={Math.PI / 2.2}
-                    autoRotate
-                    autoRotateSpeed={0.5}
-                />
+           <CanvasErrorBoundary>
+               <Canvas dpr={[1, 2]}> {/* High DPI for sharpness */}
+                   <PerspectiveCamera makeDefault position={[0, 8, 12]} fov={50} />
+                   <OrbitControls
+                       enableZoom={false}
+                       enablePan={false}
+                       minPolarAngle={Math.PI / 4}
+                       maxPolarAngle={Math.PI / 2.2}
+                       autoRotate
+                       autoRotateSpeed={0.5}
+                   />
 
-                <ambientLight intensity={0.5} />
+                   <ambientLight intensity={0.5} />
 
-                <NeonWater waveHeight={waveHeight} />
+                   <NeonWater waveHeight={waveHeight} />
 
-                {/* Fog for depth blending */}
-                <fog attach="fog" args={['#020617', 5, 25]} />
-            </Canvas>
+                   {/* Fog for depth blending */}
+                   <fog attach="fog" args={['#020617', 5, 25]} />
+               </Canvas>
+           </CanvasErrorBoundary>
 
             {/* Optional: Vignette overlay for cinematic look */}
             <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,transparent_20%,#020617_100%)]" />
