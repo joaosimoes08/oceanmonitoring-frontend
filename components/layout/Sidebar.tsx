@@ -68,9 +68,7 @@ export default function Sidebar() {
     router.push('/login');
   };
 
-  if (pathname === "/login") return null;
-
-  return (
+  return pathname === "/login" ? null : (
     <>
       {/* --- DESKTOP SIDEBAR --- */}
       <motion.aside
