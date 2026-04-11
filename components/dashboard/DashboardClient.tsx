@@ -10,42 +10,53 @@ import { SeaState } from "@/components/dashboard/SeaState";
 import { GlassCard } from "@/components/ui/glass-card";
 import { ChevronRight, ChevronLeft, Zap } from "lucide-react";
 
+import { EnergyReading } from "@/app/actions/getEnergyReadings";
+
 interface DashboardClientProps {
-    units: string[];
+    buoys: any[];
     unitWindSpeeds?: Record<string, number>;
     unitTideData?: Record<string, any>;
+    energyReadings: EnergyReading[];
 }
 
-export function DashboardClient({ units, unitWindSpeeds = {}, unitTideData = {} }: DashboardClientProps) {
+export function DashboardClient({ buoys, unitWindSpeeds = {}, unitTideData = {}, energyReadings }: DashboardClientProps) {
     const [currentUnitIndex, setCurrentUnitIndex] = useState(0);
 
     const nextUnit = () => {
-        setCurrentUnitIndex((prev) => (prev + 1) % units.length);
+        setCurrentUnitIndex((prev) => (prev + 1) % buoys.length);
     };
 
     const prevUnit = () => {
-        setCurrentUnitIndex((prev) => (prev - 1 + units.length) % units.length);
+        setCurrentUnitIndex((prev) => (prev - 1 + buoys.length) % buoys.length);
     };
 
-    const currentUnitName = units[currentUnitIndex] || "Unit 01";
+    const currentBuoy = buoys[currentUnitIndex] || { id: "unit-01", name: "Unit 01" };
+    const currentUnitName = currentBuoy.name;
     const currentWindSpeed = unitWindSpeeds[currentUnitName] || 0;
 
     // Helper to generate consistent data based on unit name, mixed with real data if available
-    const getUnitMetrics = (unitName: string) => {
-        const seed = unitName.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    const getUnitMetrics = (buoy: any) => {
+        const buoyName = buoy.name || buoy.id;
+        const seed = buoyName.split("").reduce((acc: number, char: string) => acc + char.charCodeAt(0), 0);
 
         let tideValue = (1 + (seed % 5) / 10).toFixed(1);
         let chartData: any[] = [];
 
+        // Real Power Calculation: Sum all readings for this buoy (millivolts) and convert to Volts
+        const unitReadings = energyReadings.filter(r => r.buoyId === buoy.id);
+        const totalMillivolts = unitReadings.reduce((sum, r) => 
+            sum + (r.electromagneticPower || 0) + (r.piezoelectricPower || 0), 0
+        );
+        const productionVolts = parseFloat((totalMillivolts / 1000).toFixed(2));
+
         // Use real tide data if available
-        const tideData = unitTideData[unitName];
+        const tideData = unitTideData[buoyName];
         if (tideData && tideData.time && tideData.sea_level_height_msl) {
             // Find current hour index
             const now = new Date();
             const currentHourStr = now.toISOString().slice(0, 13); // "YYYY-MM-DDTHH"
 
             // Find index matching current hour (approximate string match)
-            // Open-Meteo returns ISO strings like "2023-10-27T00:00"
             const currentIndex = tideData.time.findIndex((t: string) => t.startsWith(currentHourStr));
 
             if (currentIndex !== -1 && tideData.sea_level_height_msl[currentIndex] !== null) {
@@ -55,7 +66,6 @@ export function DashboardClient({ units, unitWindSpeeds = {}, unitTideData = {} 
             }
 
             // Format chart data (every 4 hours)
-            // Start from 00:00 today
             const todayStr = now.toISOString().slice(0, 10);
             tideData.time.forEach((timeStr: string, index: number) => {
                 if (timeStr.startsWith(todayStr)) {
@@ -88,23 +98,41 @@ export function DashboardClient({ units, unitWindSpeeds = {}, unitTideData = {} 
             height: (1.5 + (seed % 31) / 10).toFixed(1),
             tide: tideValue,
             period: 8 + (seed % 4),
-            power: 400 + (seed % 100),
+            power: productionVolts, // Now in Volts
             chartData: chartData
         };
     };
 
     // Generate data based on the selected unit
     const currentData = useMemo(() => {
-        return getUnitMetrics(currentUnitName);
-    }, [currentUnitName, unitTideData]); // Re-run if tide data changes
+        return getUnitMetrics(currentBuoy);
+    }, [currentBuoy, unitTideData, energyReadings]);
 
-    // Calculate total power from all units
-    const totalPower = useMemo(() => {
-        return units.reduce((sum, unit) => {
-            const data = getUnitMetrics(unit);
-            return sum + data.power;
-        }, 0);
-    }, [units, unitTideData]);
+    // Total Power display in the top right will now reflect the CURRENT UNIT'S total production in Volts
+    const voltsProduction = currentData.power;
+
+
+    const dailyVolts = useMemo(() => {
+        const now = new Date();
+        const todayStr = now.toISOString().slice(0, 10);
+        
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yesterdayStr = yesterday.toISOString().slice(0, 10);
+
+        const currentReadings = energyReadings.filter(r => r.buoyId === currentBuoy.id);
+
+        const calculateForDate = (dateStr: string) => {
+            const readings = currentReadings.filter(r => r.recordedAt.startsWith(dateStr));
+            const mV = readings.reduce((sum, r) => sum + (r.electromagneticPower || 0) + (r.piezoelectricPower || 0), 0);
+            return parseFloat((mV / 1000).toFixed(2));
+        };
+
+        return {
+            today: calculateForDate(todayStr),
+            yesterday: calculateForDate(yesterdayStr)
+        };
+    }, [currentBuoy, energyReadings]);
 
     return (
         // ROOT CONTAINER: Normal flow, respects layout padding
@@ -126,11 +154,12 @@ export function DashboardClient({ units, unitWindSpeeds = {}, unitTideData = {} 
                             <Zap className="w-4 h-4 text-blue-400" />
                         </div>
                         <div className="flex flex-col items-end">
-                            <span className="text-sm font-bold text-white">{totalPower} kW</span>
-                            <span className="text-[10px] text-slate-500 uppercase">Total Production</span>
+                            <span className="text-sm font-bold text-white">{voltsProduction} V</span>
+                            <span className="text-[10px] text-slate-500 uppercase">Unit Production</span>
                         </div>
                     </div>
                 </div>
+
             </div>
 
             {/* MAIN CONTENT GRID */}
@@ -153,9 +182,13 @@ export function DashboardClient({ units, unitWindSpeeds = {}, unitTideData = {} 
 
                     {/* Bottom Widgets */}
                     <div className="flex-none flex flex-col gap-3">
-                        <DailyComparison data={currentData} />
+                        <DailyComparison 
+                            todayVolts={dailyVolts.today} 
+                            yesterdayVolts={dailyVolts.yesterday} 
+                        />
                         <SeaState windSpeed={currentWindSpeed} />
                     </div>
+
 
                 </aside>
 

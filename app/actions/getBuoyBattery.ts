@@ -24,7 +24,7 @@ export async function getBuoyBattery() {
         if (Array.isArray(data)) {
             data.forEach((b: any) => {
                 if (b.id) {
-                    batteryMap[b.id] = b.Battery_Life ?? 0;
+                    batteryMap[b.id] = b.battery_life ?? 0;
                 }
             });
         }

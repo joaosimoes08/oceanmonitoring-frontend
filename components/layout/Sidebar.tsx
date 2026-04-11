@@ -24,18 +24,18 @@ import { toast } from "sonner";
 // Definição dos Menus
 const menuItems = [
   { name: "Dashboard", icon: LayoutDashboard, href: "/" },
-  { name: "Energia", icon: Zap, href: "/energy" },
-  { name: "Condições Oceânicas", icon: Waves, href: "/waves" },
-  { name: "Alertas", icon: Bell, href: "/alerts" },
-  { name: "Localização e Frota", icon: MapPin, href: "/fleet" },
-  { name: "Configurações", icon: Settings, href: "/settings" },
+  { name: "Energy", icon: Zap, href: "/energy" },
+  { name: "Ocean Conditions", icon: Waves, href: "/waves" },
+  { name: "Alerts", icon: Bell, href: "/alerts" },
+  { name: "Locations", icon: MapPin, href: "/fleet" },
+  { name: "Settings", icon: Settings, href: "/settings" },
 ];
 
 export default function Sidebar() {
   const [isHovered, setIsHovered] = useState(false);
   const { user } = useUser();
   const { signOut } = useAuth();
-  
+
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();

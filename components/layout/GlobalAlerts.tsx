@@ -151,12 +151,7 @@ export function GlobalAlerts({ alerts }: GlobalAlertsProps) {
     const pathname = usePathname();
     const [dismissedIds, setDismissedIds] = useState<Set<string>>(new Set());
 
-    // 1. Hide on Login Page
-    if (pathname === "/login") {
-        return null;
-    }
-
-    // 2. Auto-Dismiss Warning Alerts
+    // 1. Auto-Dismiss Warning Alerts
     useEffect(() => {
         alerts.forEach(alert => {
             if (alert.severity === 'warning' && !dismissedIds.has(alert.id) && alert.status === 'active') {
@@ -174,10 +169,6 @@ export function GlobalAlerts({ alerts }: GlobalAlertsProps) {
             alert.status === "active" &&
             !dismissedIds.has(alert.id)
     );
-
-    if (activeAlerts.length === 0) {
-        return null;
-    }
 
     const handleDismiss = (id: string) => {
         setDismissedIds((prev) => {
@@ -224,6 +215,11 @@ export function GlobalAlerts({ alerts }: GlobalAlertsProps) {
         if (groupAlerts.some(a => a.severity === 'warning')) return 'warning';
         return 'info';
     };
+
+    // Hide if on login page OR if no active alerts
+    if (pathname === "/login" || activeAlerts.length === 0) {
+        return null;
+    }
 
     return (
         <div className="fixed top-4 right-4 z-50 flex flex-col gap-4 w-full max-w-sm pointer-events-none">

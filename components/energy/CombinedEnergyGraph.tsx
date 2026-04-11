@@ -3,23 +3,15 @@
 import { GlassCard } from "@/components/ui/glass-card";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 
-const data = [
-    { time: '00:00', electro: 3.2, piezo: 1.1 },
-    { time: '02:00', electro: 3.5, piezo: 1.0 },
-    { time: '04:00', electro: 4.1, piezo: 2.3 },
-    { time: '06:00', electro: 4.8, piezo: 3.5 },
-    { time: '08:00', electro: 5.2, piezo: 4.2 },
-    { time: '10:00', electro: 5.5, piezo: 3.8 },
-    { time: '12:00', electro: 5.1, piezo: 4.5 },
-    { time: '14:00', electro: 4.9, piezo: 4.1 },
-    { time: '16:00', electro: 4.2, piezo: 3.2 },
-    { time: '18:00', electro: 3.8, piezo: 2.1 },
-    { time: '20:00', electro: 3.4, piezo: 1.5 },
-    { time: '22:00', electro: 3.1, piezo: 1.2 },
-    { time: 'Now', electro: 3.0, piezo: 1.1 },
-];
+interface CombinedEnergyGraphProps {
+    data: { time: string, electro: number | null, piezo: number | null }[];
+}
 
-export function CombinedEnergyGraph() {
+export function CombinedEnergyGraph({ data }: CombinedEnergyGraphProps) {
+    const chartData = data && data.length > 0 ? data : [
+        { time: 'No data', electro: 0, piezo: 0 }
+    ];
+
     return (
         <GlassCard className="p-6 w-full h-full bg-slate-900/50 flex flex-col">
             <div className="flex justify-between items-center mb-4">
@@ -41,7 +33,7 @@ export function CombinedEnergyGraph() {
 
             <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={data}>
+                    <AreaChart data={chartData}>
                         <defs>
                             <linearGradient id="colorElectro" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.3} />
@@ -54,11 +46,16 @@ export function CombinedEnergyGraph() {
                         </defs>
                         <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
                         <XAxis dataKey="time" stroke="#64748b" fontSize={12} tickLine={false} axisLine={false} />
-                        <YAxis stroke="#64748b" fontSize={12} tickLine={false} axisLine={false} unit="V" />
+                        <YAxis stroke="#64748b" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(val) => val >= 1000 ? `${(val/1000).toFixed(1)}V` : `${Math.round(val)}mV`} />
                         <Tooltip
                             contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', color: '#f8fafc' }}
                             itemStyle={{ fontSize: '12px' }}
-                            formatter={(value: number, name: string) => [`${value} V`, name]}
+                            formatter={(value: any, name: string) => [
+                                typeof value === 'number' 
+                                    ? (value >= 1000 ? `${(value/1000).toFixed(1)} V` : `${Math.round(value)} mV`)
+                                    : 'No data', 
+                                name
+                            ]}
                         />
                         <Area
                             type="monotone"
@@ -69,6 +66,7 @@ export function CombinedEnergyGraph() {
                             fillOpacity={1}
                             fill="url(#colorElectro)"
                             activeDot={{ r: 6, strokeWidth: 0 }}
+                            connectNulls={true}
                         />
                         <Area
                             type="monotone"
@@ -79,6 +77,7 @@ export function CombinedEnergyGraph() {
                             fillOpacity={1}
                             fill="url(#colorPiezo)"
                             activeDot={{ r: 6, strokeWidth: 0 }}
+                            connectNulls={true}
                         />
                     </AreaChart>
                 </ResponsiveContainer>

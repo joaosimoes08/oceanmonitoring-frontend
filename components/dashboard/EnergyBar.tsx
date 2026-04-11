@@ -77,10 +77,11 @@ export function EnergyBar({
           <div className="flex items-center gap-1">
             <Activity className="w-3 h-3 sm:w-4 sm:h-4 text-green-400" />
             <span className="text-sm sm:text-2xl font-bold text-white">{data.power}</span>
-            <span className="text-[10px] sm:text-sm text-slate-400 mb-0 sm:mb-1">kW</span>
+            <span className="text-[10px] sm:text-sm text-slate-400 mb-0 sm:mb-1">V</span>
           </div>
           <span className="text-[9px] sm:text-[10px] text-slate-400 uppercase">Output</span>
         </div>
+
 
       </div>
     </GlassCard>

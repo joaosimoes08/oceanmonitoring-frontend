@@ -1,90 +1,66 @@
 # Ocean Energy IoT Dashboard
 
-A modern, high-performance frontend application for monitoring ocean energy buoys, analyzing wave data, and tracking environmental metrics in real-time. This project serves as the user interface for an IoT-based ocean monitoring system, distinguishing itself with a "Deep Ocean" aesthetic and advanced data visualization.
+> A high-performance, real-time frontend application for monitoring ocean energy buoys, analyzing wave data, and tracking environmental metrics. Built as part of a university dissertation on marine energy management systems.
 
-## 🌊 Overview
+[![Next.js version](https://img.shields.io/badge/Next.js-16.1.1-black)](https://nextjs.org/)
+[![React version](https://img.shields.io/badge/React-19.2.0-blue)](https://react.dev/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-The **Ocean Energy IoT Dashboard** provides a responsive and visually immersive interface to visualize data from deployed ocean buoys. It utilizes advanced modern web technologies to deliver real-time insights into system status, energy production, and environmental conditions (wind, tides, waves), all wrapped in a premium, glassmorphic UI.
+## Why This Exists
 
-## ✨ Key Features
+As marine renewable energy solutions become increasingly vital, the need for robust, real-time monitoring of hybrid harvesting systems (electromagnetic and piezoelectric) has grown. Existing telemetry dashboards often lack real-time geospatial tracking, immersive visual feedback, or granular metrics. This dissertation project bridges that gap by providing an interactive, glassmorphic UI integrated with a local PostgreSQL backend and robust Clerk authentication to visualize deep ocean analytics.
 
-### 📊 Advanced Data Analytics
--   **Real-Time Energy Monitoring**: Live tracking of total power production (kW) and individual unit performance across Piezoelectric and Electromagnetic harvesting systems.
--   **Wave Analysis**: Interactive charts visualizing wave height trends, periods, and historical comparisons.
--   **Sea State Visualization**: Dynamic Beaufort scale representation linking wind speed to sea conditions (Calm to Moderate Breeze).
--   **Tide Forecasting**: Integration with predictive models to show tide levels and sea level height relative to MSL.
+## Quick Start
 
-### 🗺️ Fleet Management & Geospatial Intelligence
--   **Interactive Fleet Map**: Real-time geospatial view of all deployed units using **React Leaflet**.
--   **Drift Detection System**: Automated alerts for buoys drifting beyond their calculation thresholds (Euclidean distance monitoring).
--   **Unit Status**: Instant visibility of battery levels, signal strength, and operational status (Active/Inactive) via a sidebar overlay.
+```bash
+# Clone the repository
+git clone https://github.com/joaosimoes08/oceanmonitoring-frontend.git
+cd oceanmonitoring-frontend
 
-### 🎨 Immersive User Experience
--   **3D Ocean Visualization**: A stunning interactive 3D ocean scene powered by **Three.js** and **React Three Fiber** that visually represents current wave heights.
--   **Global Alert System**: Critical, Warning, and Info alerts with toast notifications for immediate awareness of system anomalies (e.g., Battery Critical, High Drift).
--   **Modern "Deep Ocean" UI**: A cohesive design system featuring:
-    -   **Glassmorphism**: Translucent cards and overlays.
-    -   **Responsive Layout**: Seamless experience across desktop and mobile devices.
-    -   **Smooth Animations**: Fluid transitions powered by **Framer Motion**.
+# Install dependencies
+npm install
 
-## 🛠 Tech Stack
+# Set up local PostgreSQL and Clerk in .env.local
+cp .env.example .env.local
 
-### Frontend
--   **Framework**: [Next.js 16](https://nextjs.org/) (App Router, Server Actions)
--   **Language**: TypeScript
--   **Styling**: [Tailwind CSS 4](https://tailwindcss.com/)
--   **Components**: [Radix UI](https://www.radix-ui.com/) (Primitives), [Shadcn/ui](https://ui.shadcn.com/) (Patterns)
--   **Animations**: [Framer Motion](https://www.framer.com/motion/)
--   **Charts**: [Recharts](https://recharts.org/)
--   **Maps**: [React Leaflet](https://react-leaflet.js.org/)
--   **3D Graphics**: [Three.js](https://threejs.org/) & [React Three Fiber](https://docs.pmnd.rs/react-three-fiber)
+# Run the development server
+npm run dev
+```
 
-### Data & Backend Integration
--   **Backend Service**: Requires a separate **Node.js** backend service for data aggregation and device management.
--   **Database**: [Supabase](https://supabase.com/) (PostgreSQL) for data persistence and real-time subscriptions.
--   **State Management**: React Server Components + Client Hooks.
+The dashboard will be available at [http://localhost:3002](http://localhost:3002).
 
-## 🚀 Getting Started
+## 📚 Dissertation Knowledge Base
 
-### Prerequisites
+For comprehensive documentation covering system design, methodology, and technical API references, explore the extended knowledge base within the `/docs` directory:
 
-Ensure you have the following installed:
--   [Node.js](https://nodejs.org/) (v20+ recommended)
--   [npm](https://www.npmjs.com/) or [pnpm](https://pnpm.io/)
--   A **Supabase** account and project.
--   Access to the running Node.js backend service.
+1. **[Methodology & System Design](docs/methodology.md)**: Academic abstraction, component breakdown, and why specific technology stacks were chosen for the dissertation.
+2. **[Architecture Overview](docs/architecture.md)**: In-depth analysis of the Next.js App Router, React Server Components, and 3D visualization layers.
+3. **[Database Schema & Integration](docs/database.md)**: Details on the local PostgreSQL time-series schema that replaces legacy cloud instances, handling buoys, waves, and alerts.
+4. **[Authentication Guide](docs/authentication.md)**: Explains the Clerk implementation for securing routes and managing user sessions.
+5. **[Getting Started Guide](docs/getting-started.md)**: Step-by-step local environment setup, including local DB and Clerk keys provisioning.
 
-### Installation
+## Key Features
 
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/joaosimoes08/oceanmonitoring-frontend.git
-    cd oceanmonitoring-frontend
-    ```
+1. **Hybrid Energy Monitoring**: Live tracking of electromagnetic and piezoelectric harvesting efficiency.
+2. **Interactive 3D Visualization**: Real-time rendering of ocean wave states using Three.js and React Three Fiber.
+3. **Geospatial Intelligence**: Leaflet-powered fleet mapping with real-time drift anomaly detection.
+4. **Secure Access Control**: Enterprise-grade authentication flows using Clerk, ensuring strict RBAC for operators vs administrators.
+5. **Local Data Sovereignty**: Operates entirely on a localized PostgreSQL database for zero-latency time-series analysis and strict data control.
 
-2.  **Install dependencies:**
-    ```bash
-    npm install
-    # or
-    pnpm install
-    ```
+## Tech Stack
 
-3.  **Configure Environment Variables:**
-    Create a `.env.local` file in the root directory and add your Supabase credentials.
-    
-    ```bash
-    NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
-    NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-    ```
-    
-    > **Note**: Additional backend API URLs may need to be configured in your server actions or environment variables depending on your deployment.
+- **Framework**: [Next.js 16](https://nextjs.org/) (App Directory)
+- **Language**: TypeScript
+- **Authentication**: [Clerk](https://clerk.com/)
+- **Database**: PostgreSQL (Local Instance)
+- **Styling & UI**: Tailwind CSS v4, Radix UI, Framer Motion
+- **Data Visualization**: Recharts, React Leaflet (D3-Geo support)
+- **3D Engine**: Three.js, React Three Fiber, React Drei
 
-4.  **Run the development server:**
-    ```bash
-    npm run dev
-    # or
-    pnpm dev
-    ```
+## Contributing
 
-5.  **Open the application:**
-    Visit [http://localhost:3002](http://localhost:3002) in your browser.
+This is a dissertation repository and relies heavily on accurate scientific modeling. For major architectural changes, please open an Issue to discuss before submitting a Pull Request.
+
+## License
+
+MIT © [Joao Simoes](https://github.com/joaosimoes08)

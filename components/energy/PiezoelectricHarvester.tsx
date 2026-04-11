@@ -3,65 +3,80 @@
 import { GlassCard } from "@/components/ui/glass-card";
 
 interface PiezoelectricHarvesterProps {
-    power?: number;
     voltage?: number;
 }
 
 export function PiezoelectricHarvester({
-    power = 0.85,
-    voltage = 3.3
+    voltage = 3300
 }: PiezoelectricHarvesterProps) {
+    const isVolts = voltage >= 1000;
+    const displayValue = isVolts ? (voltage / 1000).toFixed(1) : Math.round(voltage).toString();
+    const displayUnit = isVolts ? 'V' : 'mV';
     return (
         <GlassCard className="p-6 relative overflow-hidden flex flex-col items-center justify-between h-full bg-slate-900/50">
             <div className="absolute top-0 right-0 p-4 opacity-50">
-                <span className="text-xs font-mono text-purple-400">PZT-SHEET</span>
+                <span className="text-xs font-mono text-purple-400">PZT-DISC</span>
             </div>
 
             <div className="text-center mb-4 z-10 w-full">
                 <h3 className="text-slate-400 text-sm uppercase tracking-wider font-semibold">Piezoelectric</h3>
-                <p className="text-[10px] text-slate-500">Vibration Strain</p>
+                <p className="text-[10px] text-slate-500">Impact Strain</p>
             </div>
 
             {/* Animation Container */}
-            <div className="relative w-32 h-40 my-4 flex items-center justify-center perspective-500">
-                {/* Base */}
-                <div className="absolute bottom-4 w-28 h-2 bg-slate-700 rounded-full" />
-                <div className="absolute top-4 w-28 h-2 bg-slate-700 rounded-full" />
+            <div className="relative w-24 h-40 my-4 flex items-center justify-center">
+                {/* Top PZT Round Sheet */}
+                <div className="absolute top-0 w-20 h-4 rounded-full border border-purple-400 bg-purple-600/40 z-20 animate-flash-top" />
 
-                {/* Deforming Sheet */}
-                <div className="w-20 h-28 bg-gradient-to-br from-purple-500/80 to-purple-600/80 border border-purple-400/50 rounded-md animate-bend flex items-center justify-center relative shadow-[0_0_15px_rgba(168,85,247,0.4)]">
-                    <div className="absolute inset-x-0 top-1/2 h-[1px] bg-white/20" />
-                    <div className="absolute inset-x-0 top-1/4 h-[1px] bg-white/10" />
-                    <div className="absolute inset-x-0 bottom-1/4 h-[1px] bg-white/10" />
+                {/* Bottom PZT Round Sheet */}
+                <div className="absolute bottom-0 w-20 h-4 rounded-full border border-purple-400 bg-purple-600/40 z-20 animate-flash-bottom" />
+
+                {/* Coil Outline (faint to show it's the same device) */}
+                <div className="absolute inset-0 flex flex-col justify-between items-center z-10 opacity-20 py-5 pointer-events-none">
+                    {[...Array(5)].map((_, i) => (
+                        <div
+                            key={i}
+                            className="w-16 h-2 rounded-full border border-slate-400 bg-transparent"
+                        />
+                    ))}
                 </div>
 
-                {/* Sparks */}
-                <div className="absolute top-1/2 right-4 w-2 h-2 bg-yellow-400 rounded-full blur-[2px] animate-ping opacity-75" style={{ animationDuration: '1.5s' }} />
+                {/* Guide Rail / Shaft */}
+                <div className="absolute top-2 bottom-2 w-1 bg-slate-700/50 rounded-full z-0" />
+
+                {/* Moving Magnet */}
+                <div className="w-16 h-16 bg-gradient-to-br from-slate-300 to-slate-400 rounded-full border border-slate-200 z-10 animate-bounce-custom shadow-[inset_-4px_-4px_10px_rgba(0,0,0,0.2),0_4px_10px_rgba(0,0,0,0.5)]" />
             </div>
 
             {/* KPIs */}
-            <div className="grid grid-cols-2 gap-2 w-full mt-2">
-                <div className="bg-slate-800/50 rounded-lg p-2 text-center border border-white/5">
+            <div className="flex justify-center items-center w-full mt-2">
+                <div className="bg-slate-800/50 rounded-lg p-3 px-8 text-center border border-white/5 max-w-[200px] w-full">
                     <div className="text-[10px] text-slate-400 uppercase">Output</div>
-                    <div className="text-lg font-bold text-purple-400 glow-text">{voltage.toFixed(2)}<span className="text-xs ml-0.5">V</span></div>
-                </div>
-                <div className="bg-slate-800/50 rounded-lg p-2 text-center border border-white/5">
-                    <div className="text-[10px] text-slate-400 uppercase">Power</div>
-                    <div className="text-lg font-bold text-yellow-400 glow-text">{power.toFixed(2)}<span className="text-xs ml-0.5">W</span></div>
+                    <div className="text-xl font-bold text-purple-400 glow-text">{displayValue}<span className="text-sm ml-1">{displayUnit}</span></div>
                 </div>
             </div>
 
             <style jsx>{`
-        @keyframes bend {
-          0%, 100% { transform: scaleY(1) skewX(0deg); }
-          25% { transform: scaleY(0.95) skewX(-5deg); }
-          75% { transform: scaleY(0.95) skewX(5deg); }
+        @keyframes bounce-custom {
+          0%, 100% { transform: translateY(-50%); }
+          50% { transform: translateY(50%); }
         }
-        .animate-bend {
-          animation: bend 0.8s ease-in-out infinite;
+        .animate-bounce-custom {
+          animation: bounce-custom 2s ease-in-out infinite;
         }
-        .perspective-500 {
-            perspective: 500px;
+        @keyframes flash-top {
+          0%, 10%, 90%, 100% { background-color: rgba(168,85,247,0.8); box-shadow: 0 0 15px 2px rgba(168,85,247,0.9); }
+          30%, 70% { background-color: rgba(168,85,247,0.2); box-shadow: 0 0 5px 0px rgba(168,85,247,0.3); }
+        }
+        .animate-flash-top {
+          animation: flash-top 2s ease-in-out infinite;
+        }
+        @keyframes flash-bottom {
+          40%, 60% { background-color: rgba(168,85,247,0.8); box-shadow: 0 0 15px 2px rgba(168,85,247,0.9); }
+          0%, 20%, 80%, 100% { background-color: rgba(168,85,247,0.2); box-shadow: 0 0 5px 0px rgba(168,85,247,0.3); }
+        }
+        .animate-flash-bottom {
+          animation: flash-bottom 2s ease-in-out infinite;
         }
       `}</style>
         </GlassCard>

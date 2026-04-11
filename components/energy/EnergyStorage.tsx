@@ -8,30 +8,26 @@ interface EnergyStorageProps {
     totalInputPower?: number; // In Watts
     consumption?: number; // In Watts (Simulated load)
     capacity?: number; // mAh
+    percentage?: number;
+    flow?: number;
 }
 
 export function EnergyStorage({
     totalInputPower = 2.0,
     consumption = 0.5,
-    capacity = 2600
+    capacity = 2600,
+    percentage = 78,
+    flow = 0
 }: EnergyStorageProps) {
 
-    const isCharging = totalInputPower > consumption;
-    const netPower = Math.abs(totalInputPower - consumption);
-
-    // Simulation of percentage based on a simple effective heuristic
-    // In a real app this would be stateful or from backend
-    const percentage = 78;
+    const isCharging = flow >= 0;
 
     return (
         <GlassCard className="p-6 flex flex-col items-center justify-between h-full bg-slate-900/50 border-emerald-500/20 shadow-[0_0_30px_rgba(16,185,129,0.05)]">
-            <div className="w-full flex justify-between items-start mb-2">
+            <div className="w-full flex justify-center items-center mb-2 text-center">
                 <div>
                     <h3 className="text-slate-400 text-sm uppercase tracking-wider font-semibold">Li-Po Storage</h3>
                     <p className="text-[10px] text-slate-500">{capacity}mAh Capacity</p>
-                </div>
-                <div className={`px-2 py-1 rounded-full text-[10px] font-bold border ${isCharging ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-red-500/10 text-red-400 border-red-500/20'}`}>
-                    {isCharging ? 'CHARGING' : 'DRAINING'}
                 </div>
             </div>
 
@@ -71,25 +67,16 @@ export function EnergyStorage({
 
             {/* Grid Stats */}
             <div className="w-full space-y-2">
-                {/* Net Flow */}
+                {/* Flow */}
                 <div className="flex justify-between items-center p-2 rounded-lg bg-white/5 mx-2">
-                    <span className="text-xs text-slate-400">Net Flow</span>
-                    <div className={`flex items-center gap-1 font-mono font-bold ${isCharging ? 'text-emerald-400' : 'text-red-400'}`}>
+                    <span className="text-xs text-slate-400">Flow</span>
+                    <div className={`flex items-center gap-1 font-mono font-bold ${isCharging ? 'text-emerald-400' : 'text-amber-400'}`}>
                         {isCharging ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />}
-                        {netPower.toFixed(2)} W
+                        {Math.abs(flow).toFixed(1)}%
                     </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-xs text-slate-500 px-2">
-                    <div className="flex justify-between">
-                        <span>In:</span>
-                        <span className="text-slate-300">{totalInputPower.toFixed(2)}W</span>
-                    </div>
-                    <div className="flex justify-between">
-                        <span>Load:</span>
-                        <span className="text-slate-300">{consumption.toFixed(2)}W</span>
-                    </div>
-                </div>
+
             </div>
         </GlassCard>
     );

@@ -13,37 +13,32 @@ import {
     ReferenceDot,
 } from "recharts";
 
-export function WaveFrequencyChart() {
-    // Mock PSD Data (Bell curve shape to simulate wave spectrum)
-    // In a real app, this would be computed via FFT from IMU acceleration data
-    const data = Array.from({ length: 50 }, (_, i) => {
-        const freq = 0.05 + i * 0.01; // 0.05Hz to 0.54Hz
-        // Gaussian-like peak around 0.25Hz
-        const peakFreq = 0.25;
-        const width = 0.05;
-        const psd = 2.5 * Math.exp(-0.5 * Math.pow((freq - peakFreq) / width, 2)) + Math.random() * 0.1;
+interface PsdDataPoint {
+    time: string;
+    psd: number;
+}
 
-        return {
-            frequency: parseFloat(freq.toFixed(2)),
-            psd: parseFloat(psd.toFixed(3)),
-        };
-    });
+interface WaveFrequencyChartProps {
+    data: PsdDataPoint[];
+}
 
-    // Find peak
-    const peak = data.reduce((max, curr) => curr.psd > max.psd ? curr : max, data[0]);
-    const dominantPeriod = (1 / peak.frequency).toFixed(1);
+export function WaveFrequencyChart({ data }: WaveFrequencyChartProps) {
+    // Find peak PSD in the daily timeline
+    const peak = (data && data.length > 0) 
+        ? data.reduce((max, curr) => curr.psd > max.psd ? curr : max, data[0])
+        : { time: "00:00", psd: 0 };
 
     return (
         <GlassCard className="p-4 h-full flex flex-col">
             <div className="mb-4 flex justify-between items-start">
                 <div>
-                    <h3 className="text-lg font-bold text-white">Wave Frequency Analysis</h3>
-                    <p className="text-sm text-slate-400">Power Spectral Density (PSD)</p>
+                    <h3 className="text-lg font-bold text-white">Wave PSD Analysis</h3>
+                    <p className="text-sm text-slate-400">Power Spectral Density (m²/Hz) over 24h</p>
                 </div>
                 <div className="text-right">
-                    <div className="text-xs text-slate-400 uppercase tracking-wider">Dominant Period</div>
-                    <div className="text-2xl font-bold text-emerald-400">{dominantPeriod}s</div>
-                    <div className="text-xs text-slate-500">Freq: {peak.frequency} Hz</div>
+                    <div className="text-xs text-slate-400 uppercase tracking-wider">Peak PSD Today</div>
+                    <div className="text-2xl font-bold text-emerald-400">{peak.psd.toFixed(2)}</div>
+                    <div className="text-xs text-slate-500">at {peak.time}</div>
                 </div>
             </div>
 
@@ -62,12 +57,12 @@ export function WaveFrequencyChart() {
                         </defs>
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
                         <XAxis
-                            dataKey="frequency"
+                            dataKey="time"
                             stroke="#94a3b8"
                             fontSize={12}
                             tickLine={false}
                             axisLine={false}
-                        //label={{ value: 'Frequency (Hz)', position: 'insideBottom', offset: -10, fill: '#64748b', fontSize: 12 }}
+                            interval={3} // Show fewer labels for clarity
                         />
                         <YAxis
                             stroke="#94a3b8"
@@ -86,14 +81,14 @@ export function WaveFrequencyChart() {
                             itemStyle={{ color: "#10b981" }}
                             cursor={{ stroke: 'rgba(255,255,255,0.1)', strokeWidth: 1 }}
                             formatter={(value: number) => [`${value} m²/Hz`, "PSD"]}
-                            labelFormatter={(label) => `${label} Hz`}
+                            labelFormatter={(label) => `Time: ${label}`}
                         />
 
                         {/* Peak Marker Line */}
-                        <ReferenceLine x={peak.frequency} stroke="#10b981" strokeDasharray="3 3" strokeOpacity={0.5} />
+                        <ReferenceLine x={peak.time} stroke="#10b981" strokeDasharray="3 3" strokeOpacity={0.5} />
 
                         {/* Peak Dot */}
-                        <ReferenceDot x={peak.frequency} y={peak.psd} r={4} fill="#10b981" stroke="#fff" strokeWidth={2} />
+                        <ReferenceDot x={peak.time} y={peak.psd} r={4} fill="#10b981" stroke="#fff" strokeWidth={2} />
 
                         <Area
                             type="monotone"
@@ -107,10 +102,11 @@ export function WaveFrequencyChart() {
                 </ResponsiveContainer>
             </div>
 
-            {/* Data Injection Note */}
+            {/* Data Source Note */}
             <div className="mt-2 p-2 rounded bg-white/5 border border-white/5 text-[10px] text-slate-500 font-mono">
-                // TODO: Inject real IMU acceleration data here and compute FFT
+                // Real-time telemetry: Frequency energy data integrated from wave_period readings.
             </div>
         </GlassCard>
     );
 }
+

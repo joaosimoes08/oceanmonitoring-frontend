@@ -7,6 +7,7 @@ import { WaveFrequencyChart } from "@/components/waves/WaveFrequencyChart";
 import { WaveSimulation } from "@/components/waves/WaveSimulation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getWaveForecast } from "@/app/actions/getWaveForecast";
+import { WaveData } from "@/app/actions/getWaveData";
 
 interface BuoyUnit {
     id: string;
@@ -17,6 +18,7 @@ interface BuoyUnit {
 
 interface WavesClientProps {
     units: BuoyUnit[];
+    waveData: WaveData[];
 }
 
 // Helper to get next 7 days
@@ -77,16 +79,15 @@ const generateDailyData = (unitName: string, dateStr: string, realForecastData?:
         data.push({
             time,
             height: parseFloat(height.toFixed(2)),
-            measured: parseFloat(measured.toFixed(2)),
-            eligible: parseFloat(eligible.toFixed(2)),
             pzt: parseFloat(pzt.toFixed(1)),
             em: parseFloat(em.toFixed(1))
         });
+
     }
     return data;
 };
 
-export function WavesClient({ units }: WavesClientProps) {
+export function WavesClient({ units, waveData }: WavesClientProps) {
     const [currentUnitIndex, setCurrentUnitIndex] = useState(0);
     const [selectedTime, setSelectedTime] = useState("12:00");
     const [selectedDate, setSelectedDate] = useState(new Date());
@@ -137,6 +138,41 @@ export function WavesClient({ units }: WavesClientProps) {
         return generateDailyData(currentUnitName, selectedDate.toDateString(), realData);
     }, [currentUnitName, currentUnit.id, selectedDate, forecastCache]);
 
+    // PSD Hourly Data Processing: Logic to map waveData to 00:00-23:00 timeline
+    const psdHourlyData = useMemo(() => {
+        // Initialize 24 slots
+        const timeline = Array.from({ length: 24 }, (_, i) => ({
+            time: `${i.toString().padStart(2, '0')}:00`,
+            psd: 0,
+        }));
+
+        const selectedDateStr = selectedDate.toISOString().slice(0, 10);
+
+        // Filter readings for current buoy and selected date
+        const filteredReadings = waveData.filter(r => 
+            r.buoyId === currentUnit.id && 
+            r.measuredAt.slice(0, 10) === selectedDateStr
+        );
+
+        // Map to closest hour
+        filteredReadings.forEach(reading => {
+            const date = new Date(reading.measuredAt);
+            const minutes = date.getMinutes();
+            let hour = date.getHours();
+
+            // Closest hour logic: 17:59 -> 18:00, 17:30 -> 18:00
+            if (minutes >= 30) {
+                hour = (hour + 1) % 24;
+            }
+
+            // In our 24-slot array, update the PSD value (square meters per hertz)
+            // If multiple readings hit the same hour, the later one in the loop (usually newer data) wins
+            timeline[hour].psd = reading.wavePeriod;
+        });
+
+        return timeline;
+    }, [currentUnit.id, selectedDate, waveData]);
+
     // Get current wave height based on selected time
     const currentWaveHeight = useMemo(() => {
         const hour = parseInt(selectedTime.split(':')[0]);
@@ -146,6 +182,7 @@ export function WavesClient({ units }: WavesClientProps) {
 
     return (
         <div className="flex flex-col gap-4 w-full max-w-[1600px] mx-auto h-[calc(100vh-100px)] min-h-[800px] overflow-x-hidden">
+
 
             {/* HEADER & CONTROLS */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center py-2 px-4 gap-4 mb-2">
@@ -287,8 +324,9 @@ export function WavesClient({ units }: WavesClientProps) {
 
                 {/* Bottom Left: Wave Frequency Analysis */}
                 <div className="min-h-[300px]">
-                    <WaveFrequencyChart />
+                    <WaveFrequencyChart data={psdHourlyData} />
                 </div>
+
 
                 {/* Bottom Right: 3D Simulation */}
                 <div className="min-h-[300px]">
